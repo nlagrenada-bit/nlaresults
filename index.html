@@ -22,14 +22,27 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:var(--body);color:var(--ink);background:var(--mist);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  /* Lottery-ball backdrop: fixed behind the page, with a wash over it so the
+     content stays perfectly readable. Original artwork, no stock imagery. */
+  body::before{content:'';position:fixed;inset:0;z-index:-2;
+    background:url('assets/balls-bg.svg') center/cover no-repeat;opacity:.9}
+  body::after{content:'';position:fixed;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(244,247,251,.80),rgba(238,243,250,.90))}
+  main.wrap{position:relative}
   a{color:var(--sky)}
   .wrap{max-width:1060px;margin:0 auto;padding:0 18px}
 
   /* ---------- header ---------- */
   header.top{background:var(--navy);color:#fff}
   .top .wrap{display:flex;align-items:center;gap:14px;padding:16px 18px;flex-wrap:wrap}
-  .logo{width:46px;height:46px;border-radius:9px;background:#fff;display:grid;place-items:center;flex-shrink:0;overflow:hidden}
+  .logo{width:60px;height:60px;border-radius:12px;background:#fff;display:grid;place-items:center;
+    flex-shrink:0;overflow:hidden;padding:5px;box-shadow:0 2px 10px rgb(0 0 0/18%)}
   .logo img{width:100%;height:100%;object-fit:contain}
+  /* Game logo shown in each card header, matching the email */
+  .gamelogo{height:26px;width:auto;max-width:96px;object-fit:contain;flex-shrink:0}
+  /* Play Way symbol image next to the number */
+  .symimg{width:26px;height:26px;object-fit:contain;flex-shrink:0}
+  .sym{display:inline-flex;align-items:center;gap:7px}
   .brand b{display:block;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.01em}
   .brand span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
   .top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
@@ -302,12 +315,12 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const MAX_DAYS_BACK = 720;
 const GAME = {
-  play_way:{name:'Play Way',   cls:'b-playway', hint:'1 to 36'},
-  pick3:   {name:'Daily Pick 3',cls:'b-pick3',  hint:'000 to 999'},
-  cash4:   {name:'Daily Cash 4',cls:'b-cash4',  hint:'0000 to 9999'},
-  cash_pop:{name:'Cash Pop',   cls:'b-cashpop', hint:'1 to 15'},
-  lotto:   {name:'Lotto',      cls:'b-lotto',   hint:'5 from 1 to 34'},
-  super6:  {name:'Super 6',    cls:'b-super6',  hint:'6 from 1 to 28'},
+  play_way:{name:'Play Way',    cls:'b-playway', hint:'1 to 36',        logo:'playway.png'},
+  pick3:   {name:'Daily Pick 3',cls:'b-pick3',   hint:'000 to 999',     logo:'pick3.png'},
+  cash4:   {name:'Daily Cash 4',cls:'b-cash4',   hint:'0000 to 9999',   logo:'cash4.png'},
+  cash_pop:{name:'Cash Pop',    cls:'b-cashpop', hint:'1 to 15',        logo:'cashpop.png'},
+  lotto:   {name:'Lotto',       cls:'b-lotto',   hint:'5 from 1 to 34', logo:'lotto.png'},
+  super6:  {name:'Super 6',     cls:'b-super6',  hint:'6 from 1 to 28', logo:'super6.png'},
 };
 const DAILY_ORDER = ['mid_morning','midday','mid_afternoon','evening'];
 const POP_ORDER   = ['kick_off','lunch','mid_rush','after_work','prime_time'];
@@ -365,7 +378,15 @@ function drawRow(r, isToday){
     right = `<div class="jackpot">${money(r.jackpot)}<small>Jackpot</small></div>`;
 
   const extras = [];
-  if (r.game==='play_way') { const s=symbolFor(r.numbers); if (s) extras.push(`<span class="sym">${esc(s)}</span>`); }
+  if (r.game==='play_way') {
+    const s = symbolFor(r.numbers);
+    if (s) {
+      const n = String(Number(r.numbers)).padStart(2,'0');
+      extras.push(`<span class="sym">`
+        + `<img class="symimg" src="assets/playway/${n}.png" alt="" onerror="this.remove()">`
+        + `${esc(s)}</span>`);
+    }
+  }
   if (r.multiplier) extras.push(`<span class="tag">${esc(r.multiplier)}</span>`);
   if (r.free_ticket_letter) extras.push(`<span class="ball b-letter sm">${esc(r.free_ticket_letter)}</span>`);
 
@@ -403,7 +424,10 @@ function renderDay(rows, date){
     const ord = (g==='cash_pop') ? POP_ORDER : DAILY_ORDER;
     rs.sort((a,b)=> (ord.indexOf(a.period)) - (ord.indexOf(b.period)));
     html += `<div class="card">
-      <header><h3>${esc(GAME[g].name)}</h3><span class="hint">${esc(GAME[g].hint)}</span></header>
+      <header>
+        <img class="gamelogo" src="assets/${esc(GAME[g].logo)}" alt=""
+             onerror="this.remove()">
+        <h3>${esc(GAME[g].name)}</h3><span class="hint">${esc(GAME[g].hint)}</span></header>
       <div class="body">${rs.map(r=>drawRow(r,isToday)).join('')}</div>
     </div>`;
   }

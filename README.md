@@ -12,7 +12,15 @@ as results.nla.gd.
 2. Create a new Netlify site from this folder.
 3. Set the two environment variables below, then deploy.
 4. Point your DNS name at the Netlify site.
-5. Optional: copy `nla.png` from the main app into `assets/`.
+5. **Copy the brand assets** from the main app (logos and Play Way symbols):
+
+       ./copy-assets.sh /path/to/nlaemailblast
+       git add assets && git commit -m "Add brand assets" && git push
+
+   The page works without them — images remove themselves if missing — but the
+   NLA logo, the six game logos and the Play Way symbols come from the app repo.
+   The background (`assets/balls-bg.svg`) is already included: original artwork,
+   no stock imagery.
 
 ## Environment variables
 
