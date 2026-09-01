@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Official Draw Results — National Lotteries Authority, Grenada</title>
+<meta name="description" content="Official winning numbers for Play Way, Daily Pick 3, Daily Cash 4, Cash Pop, Lotto and Super 6 from the National Lotteries Authority of Grenada. Updated after every draw.">
+<link rel="canonical" href="https://results.nla.gd/">
+<meta property="og:title" content="Official Draw Results — National Lotteries Authority">
+<meta property="og:description" content="Winning numbers for all NLA games, updated after every draw.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --navy:#0b2c63; --navy-600:#0d3877; --gold:#e6b800; --sky:#1e9bd7;
+    --ink:#16202f; --ink-2:#33415c; --ink-3:#5a6b84;
+    --line:#dbe2ee; --line-2:#eef2f8; --paper:#fff; --mist:#f4f7fb;
+    --ok:#1c6b34;
+    --display:'Archivo',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --body:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+    --shadow:0 1px 2px rgb(11 44 99/7%),0 8px 24px -12px rgb(11 44 99/18%);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--body);color:var(--ink);background:var(--mist);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--sky)}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+
+  /* ---------- header ---------- */
+  header.top{background:var(--navy);color:#fff}
+  .top .wrap{display:flex;align-items:center;gap:14px;padding:16px 18px;flex-wrap:wrap}
+  .logo{width:46px;height:46px;border-radius:9px;background:#fff;display:grid;place-items:center;flex-shrink:0;overflow:hidden}
+  .logo img{width:100%;height:100%;object-fit:contain}
+  .brand b{display:block;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.01em}
+  .brand span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+  .top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .top nav a{color:#dce6f7;text-decoration:none;font-size:13.5px;font-weight:600;padding:7px 12px;border-radius:7px}
+  .top nav a:hover{background:rgb(255 255 255/12%);color:#fff}
+
+  /* ---------- date bar ---------- */
+  .datebar{background:var(--navy-600);color:#fff;border-top:1px solid rgb(255 255 255/10%)}
+  .datebar .wrap{display:flex;align-items:center;gap:10px;padding:11px 18px;flex-wrap:wrap}
+  .datebar button{background:rgb(255 255 255/12%);border:0;color:#fff;font:inherit;font-size:13px;font-weight:600;
+    padding:7px 13px;border-radius:7px;cursor:pointer}
+  .datebar button:hover:not(:disabled){background:rgb(255 255 255/22%)}
+  .datebar button:disabled{opacity:.35;cursor:default}
+  .datebar .today{font-family:var(--mono);font-size:14px;padding:0 6px;min-width:190px;text-align:center}
+  .datebar input[type=date]{background:rgb(255 255 255/12%);border:0;color:#fff;font:inherit;font-size:13px;
+    padding:6px 10px;border-radius:7px;color-scheme:dark}
+  .live{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;color:#bcd0ee}
+  .dot{width:8px;height:8px;border-radius:50%;background:#49d17f;box-shadow:0 0 0 0 rgba(73,209,127,.7);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(73,209,127,.6)}70%{box-shadow:0 0 0 9px rgba(73,209,127,0)}100%{box-shadow:0 0 0 0 rgba(73,209,127,0)}}
+
+  /* ---------- sections ---------- */
+  main{padding:24px 0 60px}
+  .pagehead{display:flex;align-items:baseline;gap:13px;margin:6px 0 16px;flex-wrap:wrap}
+  .pagehead h1{font-family:var(--display);font-size:25px;margin:0;font-weight:800;letter-spacing:-.01em}
+  .pagehead .sub{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+  .card>header{display:flex;align-items:center;gap:11px;padding:13px 17px;border-bottom:1px solid var(--line-2);background:#fbfcfe}
+  .card>header h3{font-family:var(--display);font-size:14px;margin:0;color:var(--navy);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+  .card>header .hint{margin-left:auto;font-size:12px;color:var(--ink-3);font-family:var(--mono)}
+  .card .body{padding:16px 17px}
+
+  /* ---------- draw rows ---------- */
+  .draw{display:flex;align-items:center;gap:15px;padding:13px 0;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+  .draw:last-child{border-bottom:0}
+  .slot{min-width:132px}
+  .slot b{display:block;font-family:var(--display);font-size:14px;color:var(--navy);font-weight:700}
+  .slot span{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+  .balls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .ball{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    font-family:var(--display);font-weight:800;font-size:16px;color:#fff;flex-shrink:0;
+    box-shadow:inset 0 -3px 7px rgb(0 0 0/16%),0 1px 3px rgb(0 0 0/16%)}
+  .ball.sm{width:33px;height:33px;font-size:13.5px}
+  .b-playway{background:linear-gradient(155deg,#2f6fd0,#12448f)}
+  .b-pick3{background:linear-gradient(155deg,#2fae5f,#137a3a)}
+  .b-cash4{background:linear-gradient(155deg,#e08b2a,#b4620d)}
+  .b-cashpop{background:linear-gradient(155deg,#8b5cd6,#5f34a8)}
+  .b-lotto{background:linear-gradient(155deg,#d33b46,#9d1a26)}
+  .b-super6{background:linear-gradient(155deg,#1b9aa8,#0c6b76)}
+  .b-letter{background:linear-gradient(155deg,#4a5a75,#2b3span)}
+  .b-letter{background:linear-gradient(155deg,#54637d,#2f3c52)}
+  .tag{font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;
+    background:#fff6d6;color:#8a6d00;border:1px solid #f0dca0;letter-spacing:.04em}
+  .sym{font-family:var(--display);font-size:12.5px;font-weight:700;color:var(--ink-2);
+    background:var(--mist);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  .payout{margin-left:auto;text-align:right;font-family:var(--mono);font-size:13px;color:var(--ok);font-weight:600;white-space:nowrap}
+  .payout small{display:block;font-size:10.5px;color:var(--ink-3);font-weight:400;letter-spacing:.05em;text-transform:uppercase}
+  .jackpot{margin-left:auto;text-align:right;font-family:var(--mono);font-size:13px;color:var(--navy);font-weight:700;white-space:nowrap}
+  .jackpot small{display:block;font-size:10.5px;color:var(--ink-3);font-weight:400;letter-spacing:.05em;text-transform:uppercase}
+
+  .empty{padding:30px 16px;text-align:center;color:var(--ink-3);font-size:14px}
+  .empty b{display:block;color:var(--ink-2);font-family:var(--display);margin-bottom:4px;font-size:15px}
+
+  /* ---------- notices ---------- */
+  .notice{display:flex;gap:11px;padding:13px 15px;border-radius:10px;font-size:13.2px;line-height:1.55;margin-bottom:16px}
+  .notice.info{background:#eef4ff;border:1px solid #cfe0ff;color:var(--ink-2)}
+  .notice.care{background:#fff8e1;border:1px solid #f0dca0;color:#5c4a00}
+  .notice b{color:var(--navy)}
+  .notice.care b{color:#8a6d00}
+
+  /* ---------- tools ---------- */
+  .row{display:flex;gap:11px;flex-wrap:wrap;align-items:flex-end}
+  .field label{display:block;font-family:var(--display);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--ink-3);font-weight:700;margin-bottom:5px}
+  select,input[type=date],input[type=text]{padding:9px 11px;border:1px solid var(--line);border-radius:8px;
+    font:inherit;font-size:14px;color:var(--ink);background:var(--paper);min-width:150px}
+  .btn{padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);
+    font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--mist)}
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn.primary:hover{background:var(--navy-600)}
+  .yearlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .yearlinks a{display:inline-block;padding:7px 13px;border:1px solid var(--line);border-radius:8px;
+    background:var(--paper);text-decoration:none;color:var(--navy);font-weight:600;font-size:13.5px;font-family:var(--mono)}
+  .yearlinks a:hover{background:var(--mist)}
+
+  /* ---------- frequency ---------- */
+  .freqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin-top:6px}
+  .freq{border:1px solid var(--line);border-radius:9px;padding:8px 4px;text-align:center;background:var(--paper);position:relative;overflow:hidden}
+  .freq .bar{position:absolute;left:0;bottom:0;width:100%;background:#e8f1fb;z-index:0}
+  .freq .n,.freq .c{position:relative;z-index:1}
+  .freq .n{font-family:var(--display);font-weight:800;font-size:15px;color:var(--navy);display:block}
+  .freq .c{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{border-bottom:1px solid var(--line-2);padding:8px 10px;text-align:left}
+  th{font-family:var(--display);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);background:#fbfcfe}
+  td.mono{font-family:var(--mono)}
+
+  footer{background:var(--navy);color:#c3d3ee;padding:26px 0;font-size:13px}
+  footer .wrap{display:flex;gap:22px;flex-wrap:wrap;justify-content:space-between}
+  footer a{color:#fff}
+  footer .fine{font-size:11.5px;color:#8ea7cf;max-width:560px;line-height:1.6}
+  .hidden{display:none!important}
+  @media(max-width:640px){
+    .payout,.jackpot{margin-left:0;text-align:left;width:100%}
+    .slot{min-width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo"><img src="assets/nla.png" alt="" onerror="this.parentNode.style.background='#0b2c63';this.remove()"></div>
+    <div class="brand">
+      <b>National Lotteries Authority</b>
+      <span>Official Draw Results · Grenada</span>
+    </div>
+    <nav>
+      <a href="#results">Results</a>
+      <a href="#stats">Number frequency</a>
+      <a href="#download">Download data</a>
+      <a href="https://about.nla.gd" target="_blank" rel="noopener">Responsible gaming</a>
+    </nav>
+  </div>
+</header>
+
+<div class="datebar">
+  <div class="wrap">
+    <button id="prev" title="Previous day">‹ Previous</button>
+    <span class="today" id="dateLabel">—</span>
+    <button id="next" title="Next day">Next ›</button>
+    <input type="date" id="datePick" aria-label="Jump to a date">
+    <button id="todayBtn">Today</button>
+    <span class="live"><span class="dot" id="liveDot"></span><span id="liveText">Live — updates after each draw</span></span>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section id="results">
+    <div class="pagehead">
+      <h1 id="dayTitle">Today's Results</h1>
+      <span class="sub" id="daySub"></span>
+    </div>
+
+    <div class="notice info" id="pastNotice" style="display:none">
+      <div>Showing results for a previous day. <b>Prize payouts are published for the current day only</b> — past days show winning numbers, multipliers and jackpots.</div>
+    </div>
+
+    <div id="dayContent"><div class="card"><div class="empty">Loading results…</div></div></div>
+  </section>
+
+  <section id="stats" style="margin-top:34px">
+    <div class="pagehead">
+      <h1>Number Frequency</h1>
+      <span class="sub">How often each number has been drawn</span>
+    </div>
+    <div class="notice care">
+      <div><b>Every draw is independent.</b> These counts describe what has happened in the past.
+      They cannot predict future draws — a number drawn often is no more or less likely to appear next time
+      than any other. Please play for enjoyment, within your means.
+      <a href="https://about.nla.gd" target="_blank" rel="noopener">Responsible gaming information</a>.</div>
+    </div>
+    <div class="card">
+      <header><h3>Frequency by game</h3><span class="hint" id="freqRange"></span></header>
+      <div class="body">
+        <div class="row" style="margin-bottom:14px">
+          <div class="field">
+            <label for="freqGame">Game</label>
+            <select id="freqGame">
+              <option value="play_way">Play Way (1–36)</option>
+              <option value="pick3">Daily Pick 3 (digits 0–9)</option>
+              <option value="cash4">Daily Cash 4 (digits 0–9)</option>
+              <option value="cash_pop">Cash Pop (1–15)</option>
+              <option value="lotto">Lotto (1–34)</option>
+              <option value="super6">Super 6 (1–28)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="freqSort">Order</label>
+            <select id="freqSort">
+              <option value="number">By number</option>
+              <option value="most">Most drawn first</option>
+              <option value="least">Least drawn first</option>
+            </select>
+          </div>
+        </div>
+        <div class="freqgrid" id="freqGrid"></div>
+        <p style="font-size:12.5px;color:var(--ink-3);margin:14px 0 0" id="freqNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" style="margin-top:34px">
+    <div class="pagehead">
+      <h1>Download Results Data</h1>
+      <span class="sub">Free and open — 2018 to present</span>
+    </div>
+    <div class="card">
+      <header><h3>Filtered export</h3><span class="hint">CSV or JSON</span></header>
+      <div class="body">
+        <div class="row">
+          <div class="field">
+            <label for="dlGame">Game</label>
+            <select id="dlGame">
+              <option value="">All games</option>
+              <option value="play_way">Play Way</option>
+              <option value="pick3">Daily Pick 3</option>
+              <option value="cash4">Daily Cash 4</option>
+              <option value="cash_pop">Cash Pop</option>
+              <option value="lotto">Lotto</option>
+              <option value="super6">Super 6</option>
+            </select>
+          </div>
+          <div class="field"><label for="dlFrom">From</label><input type="date" id="dlFrom"></div>
+          <div class="field"><label for="dlTo">To</label><input type="date" id="dlTo"></div>
+          <div class="field">
+            <label for="dlFmt">Format</label>
+            <select id="dlFmt"><option value="csv">CSV</option><option value="json">JSON</option></select>
+          </div>
+          <button class="btn primary" id="dlBtn">Download</button>
+        </div>
+        <p style="font-size:12.8px;color:var(--ink-3);margin:14px 0 0" id="dlCount"></p>
+        <div class="notice info" style="margin:14px 0 0">
+          <div><b>Opening in Excel?</b> Choose "Do not convert" / import as <b>Text</b>, or Excel will strip leading
+          zeros — a Pick 3 result of <span class="mono">0,0,4</span> would become <span class="mono">4</span>.
+          Every field is quoted to help prevent this.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <header><h3>Full archive by year</h3><span class="hint">complete history</span></header>
+      <div class="body">
+        <p style="margin:0 0 4px;font-size:13.5px;color:var(--ink-2)">
+          One row per draw, all six games. Columns: draw date and time, game, draw period,
+          draw number, winning numbers, Play&nbsp;Way symbol, free-ticket letter, multiplier and jackpot.
+        </p>
+        <div class="yearlinks" id="yearLinks"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <b style="color:#fff;font-family:var(--display)">National Lotteries Authority</b><br>
+      Grenada · <a href="https://about.nla.gd" target="_blank" rel="noopener">about.nla.gd</a>
+    </div>
+    <div class="fine">
+      Results are provisional until certified by the Authority; in the event of a discrepancy the official
+      draw records prevail. Winning numbers are published as a public record and may be reused freely.
+      You must be 18 or over to play. If gambling stops being fun, help is available —
+      <a href="https://about.nla.gd" target="_blank" rel="noopener">responsible gaming</a>.
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+/* ------------------------------------------------------------------ config
+   The publishable key is safe in the browser: it can only read the
+   public_results view, which excludes past payouts and anything older than
+   720 days. All other tables remain staff-only. */
+const SUPABASE_URL = window.NLA_SUPABASE_URL || 'https://wynigmiquitkuujgviqg.supabase.co';
+const SUPABASE_KEY = window.NLA_SUPABASE_KEY || 'sb_publishable_jzLBo2aJLtJ2jx4uAM4dVQ_qDmLlCZd';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const MAX_DAYS_BACK = 720;
+const GAME = {
+  play_way:{name:'Play Way',   cls:'b-playway', hint:'1 to 36'},
+  pick3:   {name:'Daily Pick 3',cls:'b-pick3',  hint:'000 to 999'},
+  cash4:   {name:'Daily Cash 4',cls:'b-cash4',  hint:'0000 to 9999'},
+  cash_pop:{name:'Cash Pop',   cls:'b-cashpop', hint:'1 to 15'},
+  lotto:   {name:'Lotto',      cls:'b-lotto',   hint:'5 from 1 to 34'},
+  super6:  {name:'Super 6',    cls:'b-super6',  hint:'6 from 1 to 28'},
+};
+const DAILY_ORDER = ['mid_morning','midday','mid_afternoon','evening'];
+const POP_ORDER   = ['kick_off','lunch','mid_rush','after_work','prime_time'];
+const SLOT = {
+  mid_morning:['Mid-Morning Draw','9:45 am'], midday:['Midday Draw','12:45 pm'],
+  mid_afternoon:['Mid-Afternoon Draw','4:45 pm'], evening:['Evening Draw','7:45 pm'],
+  kick_off:['Morning Pop','8:45 am'], lunch:['Midday Pop','11:45 am'],
+  mid_rush:['Afternoon Pop','2:45 pm'], after_work:['Evening Pop','5:45 pm'],
+  prime_time:['Night Pop','8:45 pm'],
+};
+const SYMBOLS=['SUN','FISH','HOUSE','CROSSROAD','DOG','DEATH','MONEY','SPIDER','CAT','POLICE','SNAKE','CAR',
+'BLACK BIRD','OLD WOMAN','LIZARD','BUS DRIVER','MONGOOSE','LOVE-MAKING','BLOOD','BELLY','WEDDING','GARBAGE',
+'RAT','STRONG MAN','FIRE','YARD FOWL','SPIRIT','BOAT','SICKNESS','BEAUTIFUL WOMAN','COCKROACH','DIRTY WATER',
+'CENTIPEDE','MACKO','CRAPAUD','VAGRANT'];
+const symbolFor = n => SYMBOLS[Number(n)-1] || '';
+
+/* Grenada is UTC-4 all year. */
+const gdToday = () => {
+  const d = new Date(Date.now() - 4*3600*1000);
+  return d.toISOString().slice(0,10);
+};
+const ORD = n => { const s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); };
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+function longDate(iso){
+  const [y,m,d]=iso.split('-').map(Number);
+  const dt=new Date(Date.UTC(y,m-1,d));
+  return `${DAYS[dt.getUTCDay()]} ${ORD(d)} ${MONTHS[m-1].toUpperCase()} ${y}`;
+}
+const money = v => v==null ? null :
+  '$' + Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let current = gdToday();
+
+/* ------------------------------------------------------------ rendering */
+function ballsFor(game, numbers){
+  const cls = GAME[game].cls;
+  const parts = String(numbers).split(',').filter(x=>x!=='');
+  const small = parts.length > 5;
+  return parts.map(n=>{
+    const label = (game==='pick3'||game==='cash4') ? n : String(Number(n));
+    return `<span class="ball ${cls}${small?' sm':''}">${esc(label)}</span>`;
+  }).join('');
+}
+
+function drawRow(r, isToday){
+  const g = GAME[r.game];
+  const slot = r.period ? (SLOT[r.period]||[r.period,''])
+                        : [g.name+' Draw', r.game==='lotto'||r.game==='super6' ? '7:45 pm' : ''];
+  let right = '';
+  if (isToday && r.payout != null)
+    right = `<div class="payout">${money(r.payout)}<small>Total payout</small></div>`;
+  else if (r.jackpot != null)
+    right = `<div class="jackpot">${money(r.jackpot)}<small>Jackpot</small></div>`;
+
+  const extras = [];
+  if (r.game==='play_way') { const s=symbolFor(r.numbers); if (s) extras.push(`<span class="sym">${esc(s)}</span>`); }
+  if (r.multiplier) extras.push(`<span class="tag">${esc(r.multiplier)}</span>`);
+  if (r.free_ticket_letter) extras.push(`<span class="ball b-letter sm">${esc(r.free_ticket_letter)}</span>`);
+
+  return `<div class="draw">
+    <div class="slot"><b>${esc(slot[0])}</b><span>${esc(slot[1])}</span></div>
+    <div class="balls">${ballsFor(r.game, r.numbers)}${extras.join('')}</div>
+    ${right}
+  </div>`;
+}
+
+function renderDay(rows, date){
+  const isToday = date === gdToday();
+  document.getElementById('pastNotice').style.display = isToday ? 'none' : '';
+  document.getElementById('dayTitle').textContent = isToday ? "Today's Results" : 'Results';
+  document.getElementById('daySub').textContent = longDate(date);
+  document.getElementById('dateLabel').textContent = date;
+  document.getElementById('datePick').value = date;
+
+  if (!rows.length){
+    document.getElementById('dayContent').innerHTML =
+      `<div class="card"><div class="empty"><b>No results published for this day</b>
+       Results appear here shortly after each draw.</div></div>`;
+    return;
+  }
+
+  // group by game, ordered as on the email
+  const order = ['play_way','pick3','cash4','cash_pop','lotto','super6'];
+  const byGame = {};
+  rows.forEach(r => (byGame[r.game] ||= []).push(r));
+
+  let html = '';
+  for (const g of order){
+    const rs = byGame[g];
+    if (!rs || !rs.length) continue;
+    const ord = (g==='cash_pop') ? POP_ORDER : DAILY_ORDER;
+    rs.sort((a,b)=> (ord.indexOf(a.period)) - (ord.indexOf(b.period)));
+    html += `<div class="card">
+      <header><h3>${esc(GAME[g].name)}</h3><span class="hint">${esc(GAME[g].hint)}</span></header>
+      <div class="body">${rs.map(r=>drawRow(r,isToday)).join('')}</div>
+    </div>`;
+  }
+  document.getElementById('dayContent').innerHTML = html;
+}
+
+/* --------------------------------------------------------------- loading */
+async function loadDay(date){
+  document.getElementById('dayContent').innerHTML =
+    '<div class="card"><div class="empty">Loading results…</div></div>';
+  const { data, error } = await db.from('public_results').select('*').eq('draw_date', date);
+  if (error){
+    document.getElementById('dayContent').innerHTML =
+      `<div class="card"><div class="empty"><b>Results are temporarily unavailable</b>
+       Please try again shortly.</div></div>`;
+    console.error(error);
+    return;
+  }
+  renderDay(data||[], date);
+}
+
+function shift(days){
+  const d = new Date(current+'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate()+days);
+  const iso = d.toISOString().slice(0,10);
+  const today = gdToday();
+  const oldest = new Date(new Date(today+'T00:00:00Z').getTime() - MAX_DAYS_BACK*86400000)
+                   .toISOString().slice(0,10);
+  if (iso > today || iso < oldest) return;
+  current = iso; loadDay(current); updateNav();
+}
+function updateNav(){
+  const today = gdToday();
+  const oldest = new Date(new Date(today+'T00:00:00Z').getTime() - MAX_DAYS_BACK*86400000)
+                   .toISOString().slice(0,10);
+  document.getElementById('next').disabled = current >= today;
+  document.getElementById('prev').disabled = current <= oldest;
+  document.getElementById('datePick').max = today;
+  document.getElementById('datePick').min = oldest;
+  const live = current === today;
+  document.getElementById('liveDot').style.display = live ? '' : 'none';
+  document.getElementById('liveText').textContent = live
+    ? 'Live — updates after each draw' : 'Viewing a past day';
+}
+
+document.getElementById('prev').onclick = ()=>shift(-1);
+document.getElementById('next').onclick = ()=>shift(1);
+document.getElementById('todayBtn').onclick = ()=>{ current=gdToday(); loadDay(current); updateNav(); };
+document.getElementById('datePick').onchange = e=>{
+  if (!e.target.value) return; current=e.target.value; loadDay(current); updateNav();
+};
+
+/* Refresh today's results automatically, so the page keeps up as draws land. */
+setInterval(()=>{ if (current === gdToday()) loadDay(current); }, 90000);
+
+/* ------------------------------------------------------------ frequency */
+let FREQ = null;
+const RANGE = { play_way:[1,36], cash_pop:[1,15], lotto:[1,34], super6:[1,28], pick3:[0,9], cash4:[0,9] };
+async function loadFreq(){
+  try{ FREQ = await (await fetch('data/frequency.json')).json(); renderFreq(); }
+  catch(e){ document.getElementById('freqGrid').innerHTML =
+    '<p style="color:var(--ink-3)">Frequency data is unavailable.</p>'; }
+}
+function renderFreq(){
+  if (!FREQ) return;
+  const g = document.getElementById('freqGame').value;
+  const sort = document.getElementById('freqSort').value;
+  const s = FREQ[g]; if (!s) return;
+  const [lo,hi] = RANGE[g];
+  let items = [];
+  for (let n=lo;n<=hi;n++) items.push({n, c: s.counts[String(n)]||0});
+  if (sort==='most') items.sort((a,b)=>b.c-a.c);
+  if (sort==='least') items.sort((a,b)=>a.c-b.c);
+  const max = Math.max(...items.map(i=>i.c),1);
+  document.getElementById('freqGrid').innerHTML = items.map(i=>`
+    <div class="freq" title="${i.n}: drawn ${i.c} times">
+      <div class="bar" style="height:${Math.round(i.c/max*100)}%"></div>
+      <span class="n">${i.n}</span><span class="c">${i.c}</span>
+    </div>`).join('');
+  const label = (g==='pick3'||g==='cash4') ? 'digit positions' : 'draws';
+  document.getElementById('freqNote').textContent =
+    `Based on ${s.draws.toLocaleString()} ${GAME[g].name} ${label} from ${s.first} to ${s.last}. `
+    + `Counts show how many times each number has been drawn historically.`;
+  document.getElementById('freqRange').textContent = `${s.first} → ${s.last}`;
+}
+document.getElementById('freqGame').onchange = renderFreq;
+document.getElementById('freqSort').onchange = renderFreq;
+
+/* ------------------------------------------------------------- downloads */
+let ARCHIVE = null;
+async function archive(){
+  if (ARCHIVE) return ARCHIVE;
+  ARCHIVE = await (await fetch('data/nla-results-all.json')).json();
+  return ARCHIVE;
+}
+const HEADER = ['draw_date','draw_time','game','game_name','draw_period','draw_number',
+                'winning_numbers','play_way_symbol','free_ticket_letter','multiplier','jackpot'];
+document.getElementById('dlBtn').onclick = async () => {
+  const btn = document.getElementById('dlBtn');
+  const g = document.getElementById('dlGame').value;
+  const from = document.getElementById('dlFrom').value;
+  const to = document.getElementById('dlTo').value;
+  const fmt = document.getElementById('dlFmt').value;
+
+  // Live download: generated from the database at request time, so it is always
+  // current. Falls back to the bundled archive files if the endpoint is
+  // unavailable (e.g. before the functions are deployed).
+  const qs = new URLSearchParams({format: fmt});
+  if (g) qs.set('game', g);
+  if (from) qs.set('from', from);
+  if (to) qs.set('to', to);
+
+  btn.disabled = true; btn.textContent = 'Preparing…';
+  document.getElementById('dlCount').textContent = '';
+  try{
+    const res = await fetch(`/api/archive?${qs}`);
+    if (!res.ok) throw new Error('endpoint unavailable');
+    const blob = await res.blob();
+    const n = res.headers.get('x-row-count');
+    if (n) document.getElementById('dlCount').textContent =
+      `${Number(n).toLocaleString()} draws matched your filter.`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nla-results.${fmt}`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  } catch(e){
+    console.warn('Live download unavailable, using bundled archive.', e);
+    await downloadFromBundle(g, from, to, fmt);
+  } finally { btn.disabled=false; btn.textContent='Download'; }
+};
+
+/* Fallback: filter the bundled archive files in the browser. */
+async function downloadFromBundle(g, from, to, fmt){
+  const rows = await archive();
+  const out = rows.filter(r =>
+    (!g || r[2]===g) && (!from || r[0]>=from) && (!to || r[0]<=to));
+  document.getElementById('dlCount').textContent =
+    `${out.length.toLocaleString()} draws matched your filter (from the bundled archive).`;
+  let blob, name;
+  if (fmt==='json'){
+    const objs = out.map(r=>Object.fromEntries(HEADER.map((h,i)=>[h,r[i]])));
+    blob = new Blob([JSON.stringify(objs,null,2)],{type:'application/json'});
+    name='nla-results.json';
+  } else {
+    const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
+    const csv = [HEADER.map(q).join(',')].concat(out.map(r=>r.map(q).join(','))).join('\r\n');
+    blob = new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+    name='nla-results.csv';
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+
+/* year links — served live so they never go stale */
+(function(){
+  const years=[]; for(let y=2018;y<=new Date().getUTCFullYear();y++) years.push(y);
+  document.getElementById('yearLinks').innerHTML =
+    years.map(y=>`<a href="/api/archive?format=csv&from=${y}-01-01&to=${y}-12-31">${y}</a>`).join('')
+    + `<a href="/api/archive?format=csv" style="background:var(--navy);color:#fff;border-color:var(--navy)">All years</a>`;
+})();
+
+/* ------------------------------------------------------------------ boot */
+updateNav();
+loadDay(current);
+loadFreq();
+</script>
+</body>
+</html>
