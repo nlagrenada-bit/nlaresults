@@ -38,11 +38,23 @@
   .logo{width:60px;height:60px;border-radius:12px;background:#fff;display:grid;place-items:center;
     flex-shrink:0;overflow:hidden;padding:5px;box-shadow:0 2px 10px rgb(0 0 0/18%)}
   .logo img{width:100%;height:100%;object-fit:contain}
-  /* Game logo shown in each card header, matching the email */
-  .gamelogo{height:26px;width:auto;max-width:96px;object-fit:contain;flex-shrink:0}
+  /* Game logo in each card header, matching the email — sized to read clearly */
+  .gamelogo{height:44px;width:auto;max-width:150px;object-fit:contain;flex-shrink:0}
   /* Play Way symbol image next to the number */
-  .symimg{width:26px;height:26px;object-fit:contain;flex-shrink:0}
-  .sym{display:inline-flex;align-items:center;gap:7px}
+  .symimg{width:32px;height:32px;object-fit:contain;flex-shrink:0}
+  .sym{display:inline-flex;align-items:center;gap:8px}
+  /* Multi-X sits apart from the winning numbers so the two are never confused:
+     a separator, a wide gap, and its own label. */
+  .mx{display:inline-flex;align-items:center;gap:9px;margin-left:22px;padding-left:22px;
+      border-left:2px solid var(--line)}
+  .mx-label{font-family:var(--display);font-size:9.5px;font-weight:700;letter-spacing:.09em;
+      text-transform:uppercase;color:var(--ink-3);line-height:1.2}
+  .mx-ball{width:46px;height:46px;object-fit:contain;flex-shrink:0}
+  /* Fallback badge when no Multi-X ball image is present */
+  .mx-badge{min-width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+      font-family:var(--display);font-weight:800;font-size:16px;color:#4a3a00;
+      background:linear-gradient(155deg,#ffd75e,#e6b800);
+      box-shadow:inset 0 -3px 7px rgb(0 0 0/16%),0 1px 3px rgb(0 0 0/16%);padding:0 6px}
   .brand b{display:block;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.01em}
   .brand span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
   .top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
@@ -144,6 +156,35 @@
   footer .wrap{display:flex;gap:22px;flex-wrap:wrap;justify-content:space-between}
   footer a{color:#fff}
   footer .fine{font-size:11.5px;color:#8ea7cf;max-width:560px;line-height:1.6}
+  /* ---------- month calendar ---------- */
+  .calwrap{position:relative}
+  .calpop{position:absolute;top:calc(100% + 8px);left:0;z-index:40;background:var(--paper);
+    border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px -10px rgb(11 44 99/32%);
+    padding:14px;width:auto}
+  .calhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .calhead b{flex:1;text-align:center;font-family:var(--display);font-size:14px;color:var(--navy)}
+  .calhead button{background:var(--mist);border:1px solid var(--line);color:var(--ink);
+    width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:15px;line-height:1;padding:0}
+  .calhead button:hover:not(:disabled){background:#e6edf7}
+  .calhead button:disabled{opacity:.3;cursor:default}
+  .caldow{display:grid;grid-template-columns:repeat(7,36px);gap:3px;margin-bottom:4px;justify-content:center}
+  .caldow span{text-align:center;font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase}
+  .calgrid{display:grid;grid-template-columns:repeat(7,36px);gap:3px;justify-content:center}
+  .calgrid button{width:36px;height:36px;border:1px solid transparent;border-radius:7px;background:none;
+    font:inherit;font-size:13px;color:var(--ink);cursor:pointer;position:relative;padding:0;
+    display:grid;place-items:center;line-height:1}
+  .calgrid button:hover:not(:disabled){background:var(--mist);border-color:var(--line)}
+  .calgrid button:disabled{color:#c3ccd9;cursor:default}
+  .calgrid button.blank{visibility:hidden}
+  .calgrid button.sel{background:var(--navy);color:#fff;font-weight:700}
+  .calgrid button.today{border-color:var(--sky);font-weight:700}
+  /* small dot marks a day that has published results */
+  .calgrid button.has::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+    width:4px;height:4px;border-radius:50%;background:var(--sky)}
+  .calgrid button.sel.has::after{background:#fff}
+  .calfoot{margin-top:9px;padding-top:9px;border-top:1px solid var(--line-2);
+    font-size:11px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+  .calfoot i{width:5px;height:5px;border-radius:50%;background:var(--sky);display:inline-block}
   .hidden{display:none!important}
   @media(max-width:640px){
     .payout,.jackpot{margin-left:0;text-align:left;width:100%}
@@ -174,7 +215,19 @@
     <button id="prev" title="Previous day">‹ Previous</button>
     <span class="today" id="dateLabel">—</span>
     <button id="next" title="Next day">Next ›</button>
-    <input type="date" id="datePick" aria-label="Jump to a date">
+    <span class="calwrap">
+      <button id="calBtn" aria-haspopup="dialog" aria-expanded="false">📅 Choose a date</button>
+      <div class="calpop hidden" id="calPop" role="dialog" aria-label="Choose a date">
+        <div class="calhead">
+          <button id="calPrev" aria-label="Previous month">‹</button>
+          <b id="calTitle"></b>
+          <button id="calNext" aria-label="Next month">›</button>
+        </div>
+        <div class="caldow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+        <div class="calgrid" id="calGrid"></div>
+        <div class="calfoot"><i></i> Days with published results</div>
+      </div>
+    </span>
     <button id="todayBtn">Today</button>
     <span class="live"><span class="dot" id="liveDot"></span><span id="liveText">Live — updates after each draw</span></span>
   </div>
@@ -387,7 +440,17 @@ function drawRow(r, isToday){
         + `${esc(s)}</span>`);
     }
   }
-  if (r.multiplier) extras.push(`<span class="tag">${esc(r.multiplier)}</span>`);
+  if (r.multiplier){
+    // Try the pre-rendered Multi-X ball; fall back to a styled badge if the
+    // image isn't present, so a missing file never breaks the row.
+    const f = String(r.multiplier).toLowerCase();     // fp, 2x, 3x, 5x, 7x, 10x
+    extras.push(
+      `<span class="mx">`
+      + `<span class="mx-label">Multi-X</span>`
+      + `<img class="mx-ball" src="assets/balls/multix-${f}.png" alt="${esc(r.multiplier)}"`
+      + ` onerror="this.outerHTML='<span class=\\'mx-badge\\'>${esc(r.multiplier)}</span>'">`
+      + `</span>`);
+  }
   if (r.free_ticket_letter) extras.push(`<span class="ball b-letter sm">${esc(r.free_ticket_letter)}</span>`);
 
   return `<div class="draw">
@@ -403,7 +466,6 @@ function renderDay(rows, date){
   document.getElementById('dayTitle').textContent = isToday ? "Today's Results" : 'Results';
   document.getElementById('daySub').textContent = longDate(date);
   document.getElementById('dateLabel').textContent = date;
-  document.getElementById('datePick').value = date;
 
   if (!rows.length){
     document.getElementById('dayContent').innerHTML =
@@ -465,8 +527,6 @@ function updateNav(){
                    .toISOString().slice(0,10);
   document.getElementById('next').disabled = current >= today;
   document.getElementById('prev').disabled = current <= oldest;
-  document.getElementById('datePick').max = today;
-  document.getElementById('datePick').min = oldest;
   const live = current === today;
   document.getElementById('liveDot').style.display = live ? '' : 'none';
   document.getElementById('liveText').textContent = live
@@ -476,9 +536,95 @@ function updateNav(){
 document.getElementById('prev').onclick = ()=>shift(-1);
 document.getElementById('next').onclick = ()=>shift(1);
 document.getElementById('todayBtn').onclick = ()=>{ current=gdToday(); loadDay(current); updateNav(); };
-document.getElementById('datePick').onchange = e=>{
-  if (!e.target.value) return; current=e.target.value; loadDay(current); updateNav();
+
+/* ------------------------------------------------------- month calendar */
+let calMonth = null;            // first of the displayed month, as a Date (UTC)
+const daysWithResults = new Map();   // 'YYYY-MM' -> Set of 'YYYY-MM-DD'
+
+const iso = d => d.toISOString().slice(0,10);
+const oldestAllowed = () => iso(new Date(
+  new Date(gdToday()+'T00:00:00Z').getTime() - MAX_DAYS_BACK*86400000));
+
+/* Ask the database which days in this month actually have results, so the
+   calendar can mark them. One small query per month, cached. */
+async function fetchMonthDays(ym){
+  if (daysWithResults.has(ym)) return daysWithResults.get(ym);
+  const set = new Set();
+  daysWithResults.set(ym, set);            // cache immediately to avoid repeats
+  const first = ym + '-01';
+  const [y,m] = ym.split('-').map(Number);
+  const last = iso(new Date(Date.UTC(y, m, 0)));
+  try{
+    const { data } = await db.from('public_results')
+      .select('draw_date').gte('draw_date', first).lte('draw_date', last);
+    (data||[]).forEach(r => set.add(r.draw_date));
+  } catch(e){ /* leave empty; dots simply won't show */ }
+  return set;
+}
+
+async function renderCal(){
+  if (!calMonth) calMonth = new Date(current+'T00:00:00Z');
+  const y = calMonth.getUTCFullYear(), m = calMonth.getUTCMonth();
+  const ym = `${y}-${String(m+1).padStart(2,'0')}`;
+  document.getElementById('calTitle').textContent = `${MONTHS[m]} ${y}`;
+
+  const today = gdToday(), oldest = oldestAllowed();
+  const firstDow = new Date(Date.UTC(y,m,1)).getUTCDay();
+  const daysIn = new Date(Date.UTC(y,m+1,0)).getUTCDate();
+
+  // month nav bounds
+  const prevEnd = iso(new Date(Date.UTC(y,m,0)));
+  const nextStart = iso(new Date(Date.UTC(y,m+1,1)));
+  document.getElementById('calPrev').disabled = prevEnd < oldest;
+  document.getElementById('calNext').disabled = nextStart > today;
+
+  let html = '';
+  for (let i=0;i<firstDow;i++) html += '<button class="blank" disabled></button>';
+  for (let d=1; d<=daysIn; d++){
+    const ds = `${ym}-${String(d).padStart(2,'0')}`;
+    const disabled = ds > today || ds < oldest;
+    const cls = [ ds===current?'sel':'', ds===today?'today':'' ].filter(Boolean).join(' ');
+    html += `<button data-d="${ds}" class="${cls}" ${disabled?'disabled':''}>${d}</button>`;
+  }
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = html;
+
+  // mark days that have results
+  const set = await fetchMonthDays(ym);
+  grid.querySelectorAll('button[data-d]').forEach(b=>{
+    if (set.has(b.dataset.d)) b.classList.add('has');
+  });
+}
+
+document.getElementById('calBtn').onclick = (e)=>{
+  e.stopPropagation();
+  const pop = document.getElementById('calPop');
+  const open = pop.classList.toggle('hidden');
+  document.getElementById('calBtn').setAttribute('aria-expanded', String(!open));
+  if (!open){ calMonth = new Date(current+'T00:00:00Z'); renderCal(); }
 };
+document.getElementById('calPop').onclick = e=>{
+  e.stopPropagation();
+  const b = e.target.closest('button[data-d]');
+  if (!b || b.disabled) return;
+  current = b.dataset.d;
+  document.getElementById('calPop').classList.add('hidden');
+  document.getElementById('calBtn').setAttribute('aria-expanded','false');
+  loadDay(current); updateNav();
+};
+document.getElementById('calPrev').onclick = ()=>{
+  calMonth = new Date(Date.UTC(calMonth.getUTCFullYear(), calMonth.getUTCMonth()-1, 1)); renderCal();
+};
+document.getElementById('calNext').onclick = ()=>{
+  calMonth = new Date(Date.UTC(calMonth.getUTCFullYear(), calMonth.getUTCMonth()+1, 1)); renderCal();
+};
+document.addEventListener('click', ()=>{
+  document.getElementById('calPop').classList.add('hidden');
+  document.getElementById('calBtn').setAttribute('aria-expanded','false');
+});
+document.addEventListener('keydown', e=>{
+  if (e.key==='Escape') document.getElementById('calPop').classList.add('hidden');
+});
 
 /* Refresh today's results automatically, so the page keeps up as draws land. */
 setInterval(()=>{ if (current === gdToday()) loadDay(current); }, 90000);
