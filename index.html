@@ -632,7 +632,39 @@ setInterval(()=>{ if (current === gdToday()) loadDay(current); }, 90000);
 /* ------------------------------------------------------------ frequency */
 let FREQ = null;
 const RANGE = { play_way:[1,36], cash_pop:[1,15], lotto:[1,34], super6:[1,28], pick3:[0,9], cash4:[0,9] };
+/* Tabulate frequency from raw results: first draw on record -> latest draw
+   received, per game. Nothing is hard-coded, so the range always follows the data. */
+function tabulateFreq(rows){            // rows: [{date, game, numbers}]
+  const out = {};
+  for (const r of rows){
+    const o = out[r.game] || (out[r.game] = {draws:0, counts:{}, first:r.date, last:r.date});
+    o.draws++;
+    for (const p of String(r.numbers||'').split(',')){
+      if (p.trim()==='') continue;
+      const k = String(Number(p));
+      o.counts[k] = (o.counts[k]||0) + 1;
+    }
+    if (r.date < o.first) o.first = r.date;
+    if (r.date > o.last)  o.last  = r.date;
+  }
+  return out;
+}
 async function loadFreq(){
+  // 1) Live archive from the database (always current).
+  try{
+    const res = await fetch('/api/archive?format=json');
+    if (!res.ok) throw new Error('endpoint unavailable');
+    const data = await res.json();
+    FREQ = tabulateFreq(data.map(r=>({date:r.draw_date, game:r.game, numbers:r.winning_numbers})));
+    return renderFreq();
+  } catch(e){ console.warn('Live frequency unavailable, using bundled archive.', e); }
+  // 2) Bundled full archive, tabulated in the browser.
+  try{
+    const rows = await archive();
+    FREQ = tabulateFreq(rows.map(r=>({date:r[0], game:r[2], numbers:r[6]})));
+    return renderFreq();
+  } catch(e){ console.warn('Bundled archive unavailable.', e); }
+  // 3) Precomputed summary (last resort).
   try{ FREQ = await (await fetch('data/frequency.json')).json(); renderFreq(); }
   catch(e){ document.getElementById('freqGrid').innerHTML =
     '<p style="color:var(--ink-3)">Frequency data is unavailable.</p>'; }
@@ -641,7 +673,8 @@ function renderFreq(){
   if (!FREQ) return;
   const g = document.getElementById('freqGame').value;
   const sort = document.getElementById('freqSort').value;
-  const s = FREQ[g]; if (!s) return;
+  const s = FREQ[g];
+  if (!s){ document.getElementById('freqGrid').innerHTML='<p style="color:var(--ink-3)">No results yet for this game.</p>'; document.getElementById('freqNote').textContent=''; document.getElementById('freqRange').textContent=''; return; }
   const [lo,hi] = RANGE[g];
   let items = [];
   for (let n=lo;n<=hi;n++) items.push({n, c: s.counts[String(n)]||0});
