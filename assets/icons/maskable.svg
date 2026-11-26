@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="s" cx=".34" cy=".28" r=".62"><stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#062F40"/>
+  <g transform="translate(256 256) scale(.72) translate(-256 -256)">
+    <circle cx="160" cy="290" r="92" fill="#CE1126"/><circle cx="160" cy="290" r="92" fill="url(#s)"/>
+    <circle cx="352" cy="290" r="92" fill="#007A5E"/><circle cx="352" cy="290" r="92" fill="url(#s)"/>
+    <circle cx="256" cy="205" r="102" fill="#FCD116"/><circle cx="256" cy="205" r="102" fill="url(#s)"/>
+    <text x="256" y="240" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="104" fill="#062F40">7</text>
+  </g>
+</svg>

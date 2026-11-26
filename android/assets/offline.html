@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#062F40;color:#fff;
+    font-family:system-ui,-apple-system,Roboto,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+  h1{font-size:28px;margin:18px 0 8px}
+  p{color:#BFD6DE;max-width:30ch;margin:0 auto 24px;line-height:1.5}
+  button{background:#FCD116;color:#062F40;border:0;border-radius:999px;padding:14px 28px;font-weight:700;font-size:16px}
+  .b{display:inline-block;width:34px;height:34px;border-radius:50%;margin:0 -4px}
+</style></head>
+<body><div>
+  <span class="b" style="background:#CE1126"></span><span class="b" style="background:#FCD116"></span><span class="b" style="background:#007A5E"></span>
+  <h1>You are offline</h1>
+  <p>Results need an internet connection. Check your data or Wi-Fi, then try again.</p>
+  <button onclick="window.SILNative ? SILNative.reload() : history.back()">Try again</button>
+</div></body></html>

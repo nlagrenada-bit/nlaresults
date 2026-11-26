@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="harbour_deep">#FF062F40</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:statusBarColor">@color/harbour_deep</item>
+        <item name="android:navigationBarColor">#FFFFFFFF</item>
+        <item name="android:colorPrimary">@color/harbour_deep</item>
+        <item name="android:colorAccent">#FFCE1126</item>
+    </style>
+</resources>

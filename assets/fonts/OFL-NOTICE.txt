@@ -1,0 +1,3 @@
+Big Shoulders Display (Patric King, Chicago Design System) and Atkinson Hyperlegible
+(Braille Institute of America) are licensed under the SIL Open Font License 1.1.
+https://openfontlicense.org  - self-hosted copies from the @fontsource packages.

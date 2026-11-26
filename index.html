@@ -2,1433 +2,366 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spice Isle Lottery Insights - Grenada Draw Results, Analytics &amp; Predictions</title>
-<meta name="description" content="Independent lottery results tracker, number analytics and statistical predictions for Grenada's Play Way, Daily Pick 3, Daily Cash 4, Cash Pop, Lotto and Super 6 draws. Not affiliated with the NLA.">
-<link rel="canonical" href="https://results.nla.gd/">
-<meta property="og:title" content="Spice Isle Lottery Insights - Grenada Draw Results &amp; Analytics">
-<meta property="og:description" content="Independent results tracker, number frequency analytics and statistical predictions for all Grenada lottery draws.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spice Isle Lottery Insights | Grenada draw results, predictions and number stats</title>
+<meta name="description" content="Independent player site for Grenada lottery draws: live results for Play Way, Daily Pick 3, Daily Cash 4, Cash Pop, Lotto and Super 6, result alerts, number statistics and model-based predictions. Not affiliated with the NLA.">
+<meta name="theme-color" content="#062F40">
+<meta property="og:title" content="Spice Isle Lottery Insights">
+<meta property="og:description" content="Grenada draw results, alerts, number stats and predictions. An independent player site.">
 <meta property="og:type" content="website">
-<style>
-  :root{
-    --navy:#0b2c63; --navy-600:#0d3877; --gold:#e6b800; --sky:#1e9bd7;
-    --ink:#16202f; --ink-2:#33415c; --ink-3:#5a6b84;
-    --line:#dbe2ee; --line-2:#eef2f8; --paper:#fff; --mist:#f4f7fb;
-    --ok:#1c6b34; --warm:#d33b46; --amber:#b4620d;
-    --display:'Archivo',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    --body:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
-    --shadow:0 1px 2px rgb(11 44 99/7%),0 8px 24px -12px rgb(11 44 99/18%);
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:var(--body);color:var(--ink);background:var(--mist);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
-  body::before{content:'';position:fixed;inset:0;z-index:-2;
-    background:url('assets/balls-bg.svg') center/cover no-repeat;opacity:.9}
-  body::after{content:'';position:fixed;inset:0;z-index:-1;
-    background:linear-gradient(180deg,rgba(244,247,251,.80),rgba(238,243,250,.90))}
-  main.wrap{position:relative}
-  a{color:var(--sky)}
-  .wrap{max-width:1060px;margin:0 auto;padding:0 18px}
-
-  /* ---------- header ---------- */
-  header.top{background:var(--navy);color:#fff}
-  .top .wrap{display:flex;align-items:center;gap:14px;padding:16px 18px;flex-wrap:wrap}
-  .site-icon{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#1e9bd7,#0b2c63);
-    display:grid;place-items:center;flex-shrink:0;font-size:28px;box-shadow:0 2px 10px rgb(0 0 0/18%)}
-  .symimg{width:32px;height:32px;object-fit:contain;flex-shrink:0}
-  .sym{display:inline-flex;align-items:center;gap:8px}
-  .mx{display:inline-flex;align-items:center;gap:9px;margin-left:22px;padding-left:22px;
-      border-left:2px solid var(--line)}
-  .mx-label{font-family:var(--display);font-size:9.5px;font-weight:700;letter-spacing:.09em;
-      text-transform:uppercase;color:var(--ink-3);line-height:1.2}
-  .mx-ball{width:46px;height:46px;object-fit:contain;flex-shrink:0}
-  .mx-badge{min-width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
-      font-family:var(--display);font-weight:800;font-size:16px;color:#4a3a00;
-      background:linear-gradient(155deg,#ffd75e,#e6b800);
-      box-shadow:inset 0 -3px 7px rgb(0 0 0/16%),0 1px 3px rgb(0 0 0/16%);padding:0 6px}
-  .brand b{display:block;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.01em}
-  .brand span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
-  .top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-  .top nav a{color:#dce6f7;text-decoration:none;font-size:13.5px;font-weight:600;padding:7px 12px;border-radius:7px}
-  .top nav a:hover{background:rgb(255 255 255/12%);color:#fff}
-
-  /* ---------- independence banner ---------- */
-  .indie-banner{background:linear-gradient(90deg,#1a3a6e,#0d3877);border-bottom:1px solid rgb(255 255 255/8%);
-    padding:8px 0;font-size:12px;color:#a8c0e0;text-align:center}
-  .indie-banner strong{color:#e6b800}
-
-  /* ---------- date bar ---------- */
-  .datebar{background:var(--navy-600);color:#fff;border-top:1px solid rgb(255 255 255/10%)}
-  .datebar .wrap{display:flex;align-items:center;gap:10px;padding:11px 18px;flex-wrap:wrap}
-  .datebar button{background:rgb(255 255 255/12%);border:0;color:#fff;font:inherit;font-size:13px;font-weight:600;
-    padding:7px 13px;border-radius:7px;cursor:pointer}
-  .datebar button:hover:not(:disabled){background:rgb(255 255 255/22%)}
-  .datebar button:disabled{opacity:.35;cursor:default}
-  .datebar .today{font-family:var(--mono);font-size:14px;padding:0 6px;min-width:190px;text-align:center}
-  .datebar input[type=date]{background:rgb(255 255 255/12%);border:0;color:#fff;font:inherit;font-size:13px;
-    padding:6px 10px;border-radius:7px;color-scheme:dark}
-  .live{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;color:#bcd0ee}
-  .dot{width:8px;height:8px;border-radius:50%;background:#49d17f;box-shadow:0 0 0 0 rgba(73,209,127,.7);animation:pulse 2.4s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(73,209,127,.6)}70%{box-shadow:0 0 0 9px rgba(73,209,127,0)}100%{box-shadow:0 0 0 0 rgba(73,209,127,0)}}
-
-  /* ---------- sections ---------- */
-  main{padding:24px 0 60px}
-  .pagehead{display:flex;align-items:baseline;gap:13px;margin:6px 0 16px;flex-wrap:wrap}
-  .pagehead h1{font-family:var(--display);font-size:25px;margin:0;font-weight:800;letter-spacing:-.01em}
-  .pagehead .sub{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
-  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
-  .card>header{display:flex;align-items:center;gap:11px;padding:13px 17px;border-bottom:1px solid var(--line-2);background:#fbfcfe}
-  .card>header h3{font-family:var(--display);font-size:14px;margin:0;color:var(--navy);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
-  .card>header .hint{margin-left:auto;font-size:12px;color:var(--ink-3);font-family:var(--mono)}
-  .card .body{padding:16px 17px}
-
-  /* ---------- draw rows ---------- */
-  .draw{display:flex;align-items:center;gap:15px;padding:13px 0;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
-  .draw:last-child{border-bottom:0}
-  .slot{min-width:132px}
-  .slot b{display:block;font-family:var(--display);font-size:14px;color:var(--navy);font-weight:700}
-  .slot span{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
-  .balls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-  .ball{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
-    font-family:var(--display);font-weight:800;font-size:16px;color:#fff;flex-shrink:0;
-    box-shadow:inset 0 -3px 7px rgb(0 0 0/16%),0 1px 3px rgb(0 0 0/16%)}
-  .ball.sm{width:33px;height:33px;font-size:13.5px}
-  .b-playway{background:linear-gradient(155deg,#2f6fd0,#12448f)}
-  .b-pick3{background:linear-gradient(155deg,#2fae5f,#137a3a)}
-  .b-cash4{background:linear-gradient(155deg,#e08b2a,#b4620d)}
-  .b-cashpop{background:linear-gradient(155deg,#8b5cd6,#5f34a8)}
-  .b-lotto{background:linear-gradient(155deg,#d33b46,#9d1a26)}
-  .b-super6{background:linear-gradient(155deg,#1b9aa8,#0c6b76)}
-  .b-letter{background:linear-gradient(155deg,#54637d,#2f3c52)}
-  .tag{font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;
-    background:#fff6d6;color:#8a6d00;border:1px solid #f0dca0;letter-spacing:.04em}
-  .sym{font-family:var(--display);font-size:12.5px;font-weight:700;color:var(--ink-2);
-    background:var(--mist);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
-  .payout{margin-left:auto;text-align:right;font-family:var(--mono);font-size:13px;color:var(--ok);font-weight:600;white-space:nowrap}
-  .payout small{display:block;font-size:10.5px;color:var(--ink-3);font-weight:400;letter-spacing:.05em;text-transform:uppercase}
-  .jackpot{margin-left:auto;text-align:right;font-family:var(--mono);font-size:13px;color:var(--navy);font-weight:700;white-space:nowrap}
-  .jackpot small{display:block;font-size:10.5px;color:var(--ink-3);font-weight:400;letter-spacing:.05em;text-transform:uppercase}
-
-  .empty{padding:30px 16px;text-align:center;color:var(--ink-3);font-size:14px}
-  .empty b{display:block;color:var(--ink-2);font-family:var(--display);margin-bottom:4px;font-size:15px}
-
-  /* ---------- notices ---------- */
-  .notice{display:flex;gap:11px;padding:13px 15px;border-radius:10px;font-size:13.2px;line-height:1.55;margin-bottom:16px}
-  .notice.info{background:#eef4ff;border:1px solid #cfe0ff;color:var(--ink-2)}
-  .notice.care{background:#fff8e1;border:1px solid #f0dca0;color:#5c4a00}
-  .notice b{color:var(--navy)}
-  .notice.care b{color:#8a6d00}
-
-  /* ---------- tools ---------- */
-  .row{display:flex;gap:11px;flex-wrap:wrap;align-items:flex-end}
-  .field label{display:block;font-family:var(--display);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;
-    color:var(--ink-3);font-weight:700;margin-bottom:5px}
-  select,input[type=date],input[type=text]{padding:9px 11px;border:1px solid var(--line);border-radius:8px;
-    font:inherit;font-size:14px;color:var(--ink);background:var(--paper);min-width:150px}
-  .btn{padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);
-    font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-  .btn:hover{background:var(--mist)}
-  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
-  .btn.primary:hover{background:var(--navy-600)}
-  .yearlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-  .yearlinks a{display:inline-block;padding:7px 13px;border:1px solid var(--line);border-radius:8px;
-    background:var(--paper);text-decoration:none;color:var(--navy);font-weight:600;font-size:13.5px;font-family:var(--mono)}
-  .yearlinks a:hover{background:var(--mist)}
-
-  /* ---------- frequency ---------- */
-  .freqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin-top:6px}
-  .freq{border:1px solid var(--line);border-radius:9px;padding:8px 4px;text-align:center;background:var(--paper);position:relative;overflow:hidden}
-  .freq .bar{position:absolute;left:0;bottom:0;width:100%;background:#e8f1fb;z-index:0}
-  .freq .n,.freq .c{position:relative;z-index:1}
-  .freq .n{font-family:var(--display);font-weight:800;font-size:15px;color:var(--navy);display:block}
-  .freq .c{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
-  table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th,td{border-bottom:1px solid var(--line-2);padding:8px 10px;text-align:left}
-  th{font-family:var(--display);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);background:#fbfcfe}
-  td.mono{font-family:var(--mono)}
-
-  /* ---------- position frequency ---------- */
-  .pos-freq-table{width:100%;border-collapse:collapse;margin-top:10px}
-  .pos-freq-table th,.pos-freq-table td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line-2);font-size:13px}
-  .pos-freq-table th{background:#fbfcfe;font-family:var(--display);font-size:10.5px;text-transform:uppercase;
-    letter-spacing:.07em;color:var(--ink-3);font-weight:700}
-  .pos-freq-table .pos-label{text-align:left;font-weight:700;font-family:var(--display);color:var(--navy);font-size:12px;white-space:nowrap}
-  .pos-freq-table .top-num{display:inline-flex;align-items:center;justify-content:center;
-    width:30px;height:30px;border-radius:50%;font-family:var(--display);font-weight:800;font-size:13px;color:#fff;
-    box-shadow:inset 0 -2px 5px rgb(0 0 0/14%)}
-  .pos-freq-table .cnt{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);display:block;margin-top:2px}
-  .pos-heat{display:inline-block;padding:4px 8px;border-radius:6px;font-family:var(--mono);font-size:12px;font-weight:600;min-width:38px}
-
-  /* ---------- prediction engine ---------- */
-  .pred-section{margin-top:34px}
-  .pred-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
-  .pred-card>header{display:flex;align-items:center;gap:11px;padding:13px 17px;border-bottom:1px solid var(--line-2);
-    background:linear-gradient(135deg,#f8faff,#eef4ff)}
-  .pred-card>header h3{font-family:var(--display);font-size:14px;margin:0;color:var(--navy);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
-  .pred-card>header .hint{margin-left:auto;font-size:12px;color:var(--ink-3);font-family:var(--mono)}
-  .pred-card .body{padding:16px 17px}
-
-  .pred-day-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px}
-  .pred-day-tabs button{padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);
-    font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink-2);transition:all .15s}
-  .pred-day-tabs button:hover{background:var(--mist)}
-  .pred-day-tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
-
-  .pred-game-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
-  .pred-game-row:last-child{border-bottom:0}
-  .pred-game-name{min-width:120px;font-family:var(--display);font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase}
-  .pred-numbers{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  .pred-ball{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
-    font-family:var(--display);font-weight:800;font-size:15px;color:#fff;flex-shrink:0;
-    box-shadow:inset 0 -3px 7px rgb(0 0 0/16%),0 1px 3px rgb(0 0 0/16%);
-    animation:predPop .4s ease-out backwards}
-  @keyframes predPop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
-  .pred-conf{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-left:8px;
-    display:inline-flex;align-items:center;gap:4px}
-  .pred-conf .conf-bar{width:50px;height:5px;border-radius:3px;background:var(--line);overflow:hidden;display:inline-block}
-  .pred-conf .conf-fill{height:100%;border-radius:3px;display:block}
-
-  .model-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-  .model-badge{font-family:var(--mono);font-size:10.5px;padding:4px 10px;border-radius:6px;
-    background:var(--mist);border:1px solid var(--line);color:var(--ink-2);font-weight:600}
-  .model-badge .dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px}
-
-  .methodology{margin-top:16px;padding:16px;background:var(--mist);border-radius:10px;border:1px solid var(--line)}
-  .methodology h4{font-family:var(--display);font-size:13px;margin:0 0 10px;color:var(--navy);font-weight:700}
-  .methodology p{font-size:12.5px;color:var(--ink-2);margin:6px 0;line-height:1.6}
-  .meth-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:10px}
-  .meth-item{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px}
-  .meth-item h5{font-family:var(--display);font-size:11.5px;margin:0 0 4px;color:var(--navy);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-  .meth-item p{font-size:11.5px;color:var(--ink-3);margin:0;line-height:1.5}
-
-  footer{background:var(--navy);color:#c3d3ee;padding:26px 0;font-size:13px}
-  footer .wrap{display:flex;gap:22px;flex-wrap:wrap;justify-content:space-between}
-  footer a{color:#fff}
-  footer .fine{font-size:11.5px;color:#8ea7cf;max-width:560px;line-height:1.6}
-
-  /* ---------- month calendar ---------- */
-  .calwrap{position:relative}
-  .calpop{position:absolute;top:calc(100% + 8px);left:0;z-index:40;background:var(--paper);
-    border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px -10px rgb(11 44 99/32%);
-    padding:14px;width:auto}
-  .calhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-  .calhead b{flex:1;text-align:center;font-family:var(--display);font-size:14px;color:var(--navy)}
-  .calhead button{background:var(--mist);border:1px solid var(--line);color:var(--ink);
-    width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:15px;line-height:1;padding:0}
-  .calhead button:hover:not(:disabled){background:#e6edf7}
-  .calhead button:disabled{opacity:.3;cursor:default}
-  .caldow{display:grid;grid-template-columns:repeat(7,36px);gap:3px;margin-bottom:4px;justify-content:center}
-  .caldow span{text-align:center;font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase}
-  .calgrid{display:grid;grid-template-columns:repeat(7,36px);gap:3px;justify-content:center}
-  .calgrid button{width:36px;height:36px;border:1px solid transparent;border-radius:7px;background:none;
-    font:inherit;font-size:13px;color:var(--ink);cursor:pointer;position:relative;padding:0;
-    display:grid;place-items:center;line-height:1}
-  .calgrid button:hover:not(:disabled){background:var(--mist);border-color:var(--line)}
-  .calgrid button:disabled{color:#c3ccd9;cursor:default}
-  .calgrid button.blank{visibility:hidden}
-  .calgrid button.sel{background:var(--navy);color:#fff;font-weight:700}
-  .calgrid button.today{border-color:var(--sky);font-weight:700}
-  .calgrid button.has::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
-    width:4px;height:4px;border-radius:50%;background:var(--sky)}
-  .calgrid button.sel.has::after{background:#fff}
-  .calfoot{margin-top:9px;padding-top:9px;border-top:1px solid var(--line-2);
-    font-size:11px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
-  .calfoot i{width:5px;height:5px;border-radius:50%;background:var(--sky);display:inline-block}
-  .hidden{display:none!important}
-  @media(max-width:640px){
-    .payout,.jackpot{margin-left:0;text-align:left;width:100%}
-    .slot{min-width:100%}
-    .pred-game-name{min-width:100%}
-  }
-</style>
+<meta property="og:image" content="https://images.unsplash.com/photo-1587357351802-437cbd24a6a3?auto=format&fit=crop&w=1200&h=630&q=70">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preload" href="/assets/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/app.css">
+<script src="/js/config.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="announce" id="announce" hidden></div>
 
-<!-- ==================== INDEPENDENCE BANNER ==================== -->
-<div class="indie-banner">
+<header class="masthead">
   <div class="wrap">
-    <strong>Independent Player Site</strong> &mdash; This site is not affiliated with, endorsed by, or operated by the National Lotteries Authority of Grenada.
-    Results are sourced from publicly available draw data.
-  </div>
-</div>
-
-<header class="top">
-  <div class="wrap">
-    <div class="site-icon">&#127922;</div>
-    <div class="brand">
-      <b>Spice Isle Lottery Insights</b>
-      <span>Grenada Draw Results &middot; Analytics &middot; Predictions</span>
-    </div>
-    <nav>
-      <a href="#predictions">Predictions</a>
-      <a href="#results">Results</a>
-      <a href="#stats">Frequency</a>
-      <a href="#position-freq">Positions</a>
-      <a href="#download">Data</a>
+    <a class="wordmark" href="#/" aria-label="Spice Isle Lottery Insights, home">
+      <svg viewBox="0 0 44 30" aria-hidden="true">
+        <defs>
+          <radialGradient id="shine" cx=".35" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="11" cy="17" r="10" fill="#CE1126"/><circle cx="11" cy="17" r="10" fill="url(#shine)"/>
+        <circle cx="22" cy="12" r="10" fill="#FCD116"/><circle cx="22" cy="12" r="10" fill="url(#shine)"/>
+        <circle cx="33" cy="17" r="10" fill="#007A5E"/><circle cx="33" cy="17" r="10" fill="url(#shine)"/>
+      </svg>
+      <span><b>Lottery Insights</b><small>Spice Isle, Grenada</small></span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="#/">Home</a>
+      <a href="#/results">Results</a>
+      <a href="#/predict">Predictions</a>
+      <a href="#/stats">Stats</a>
+      <a href="#/about">About</a>
     </nav>
+    <a class="me-btn" id="meBtn" href="#/account">Sign in</a>
   </div>
 </header>
+<p class="indie"><b>Independent player site.</b> Not affiliated with, endorsed by or operated by the National Lotteries Authority of Grenada. <a href="#/about">About this site</a></p>
 
-<div class="datebar">
-  <div class="wrap">
-    <button id="prev" title="Previous day">&#8249; Previous</button>
-    <span class="today" id="dateLabel">&mdash;</span>
-    <button id="next" title="Next day">Next &#8250;</button>
-    <span class="calwrap">
-      <button id="calBtn" aria-haspopup="dialog" aria-expanded="false">&#128197; Choose a date</button>
-      <div class="calpop hidden" id="calPop" role="dialog" aria-label="Choose a date">
-        <div class="calhead">
-          <button id="calPrev" aria-label="Previous month">&#8249;</button>
-          <b id="calTitle"></b>
-          <button id="calNext" aria-label="Next month">&#8250;</button>
+<main id="main">
+
+<!-- ============================================================ HOME -->
+<section data-view="home">
+  <div class="hero">
+    <img class="hero-photo" alt="" fetchpriority="high"
+      src="https://images.unsplash.com/photo-1587357351802-437cbd24a6a3?auto=format&fit=crop&w=1800&q=70"
+      srcset="https://images.unsplash.com/photo-1587357351802-437cbd24a6a3?auto=format&fit=crop&w=900&q=65 900w,
+              https://images.unsplash.com/photo-1587357351802-437cbd24a6a3?auto=format&fit=crop&w=1800&q=70 1800w"
+      sizes="100vw">
+    <div class="wrap">
+      <div>
+        <p class="next-label" id="nextLabel">Next draw</p>
+        <h1 class="next-game" id="nextGame">Loading the draw schedule</h1>
+        <p class="next-when" id="nextWhen">&nbsp;</p>
+        <div class="countdown" id="countdown" role="timer" aria-label="Time until the next draw"></div>
+        <div class="hero-actions">
+          <a class="btn red" href="#/predict">See today's predictions</a>
+          <a class="btn line" href="#/account">Get result alerts</a>
         </div>
-        <div class="caldow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
-        <div class="calgrid" id="calGrid"></div>
-        <div class="calfoot"><i></i> Days with published results</div>
       </div>
-    </span>
-    <button id="todayBtn">Today</button>
-    <span class="live"><span class="dot" id="liveDot"></span><span id="liveText">Live updates after each draw</span></span>
+      <aside class="latest" aria-labelledby="latestH">
+        <h2 id="latestH">Latest result</h2>
+        <div id="latestBody"><p class="which">Loading</p></div>
+        <div class="latest-strip" id="latestStrip" aria-label="Latest result by game"></div>
+      </aside>
+    </div>
+    <p class="photo-credit">Grand Anse Beach. Photo: <a href="https://unsplash.com/photos/PP9YobROlN4?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">Hugh Whyte</a>, Unsplash</p>
   </div>
-</div>
 
-<main class="wrap">
+  <div class="jackpots"><div class="wrap" id="jackpots"></div></div>
 
-  <!-- ==================== PREDICTION ENGINE ==================== -->
-  <section id="predictions" class="pred-section">
-    <div class="pagehead">
-      <h1>&#128302; Number Predictions</h1>
-      <span class="sub">Statistical models &middot; Updated daily from draw history</span>
-    </div>
+  <div class="wrap sponsors" id="sponsors-home" hidden></div>
 
-    <div class="notice care">
-      <div><b>Entertainment and analysis only.</b> These predictions are generated by statistical models analysing historical draw data.
-      Lottery draws are independent random events. No model can guarantee or reliably predict winning numbers.
-      These numbers represent statistically interesting selections, not certainties.
-      Please play responsibly and within your means.</div>
-    </div>
-
-    <div class="pred-card">
-      <header>
-        <h3>&#127919; Predicted Numbers by Day</h3>
-        <span class="hint" id="predRange">Loading...</span>
-      </header>
-      <div class="body">
-        <div class="pred-day-tabs" id="predDayTabs"></div>
-        <div id="predContent"><div class="empty">Loading prediction engine...</div></div>
-
-        <div class="methodology">
-          <h4>&#128200; Prediction Methodology</h4>
-          <p>Our prediction engine combines five established statistical analysis techniques, each contributing a weighted score to produce the final number selections. The models are recalculated from the full draw history each time the page loads.</p>
-          <div class="meth-grid">
-            <div class="meth-item">
-              <h5>&#127919; Frequency Analysis</h5>
-              <p>Ranks numbers by historical draw frequency. Numbers drawn more often receive higher base scores (hot number theory). Weight: 25%</p>
-            </div>
-            <div class="meth-item">
-              <h5>&#128260; Markov Chain Transitions</h5>
-              <p>Models the probability of a number appearing given the numbers drawn in the previous draw, using first-order transition matrices. Weight: 20%</p>
-            </div>
-            <div class="meth-item">
-              <h5>&#9203; Overdue / Mean Reversion</h5>
-              <p>Identifies numbers that have not appeared for longer than their statistical expectation (Law of Large Numbers). Overdue numbers receive higher scores. Weight: 20%</p>
-            </div>
-            <div class="meth-item">
-              <h5>&#128200; Exponential Recency Weighting</h5>
-              <p>Applies exponentially decaying weights to recent draws, giving more importance to recent patterns than older data. Uses a decay factor of 0.97 per draw. Weight: 20%</p>
-            </div>
-            <div class="meth-item">
-              <h5>&#127922; Monte Carlo Sampling</h5>
-              <p>Runs 10,000 simulated draws using historically weighted probabilities, then selects the numbers that appear most often across simulations. Weight: 15%</p>
-            </div>
-          </div>
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Today's draws</h2>
+          <p>Every draw today in time order. Results replace the predicted numbers as soon as they are posted.</p>
         </div>
-
-        <div class="model-badges" style="margin-top:14px">
-          <span class="model-badge"><span class="dot" style="background:#2fae5f"></span>Frequency Analysis</span>
-          <span class="model-badge"><span class="dot" style="background:#1e9bd7"></span>Markov Chain</span>
-          <span class="model-badge"><span class="dot" style="background:#e08b2a"></span>Mean Reversion</span>
-          <span class="model-badge"><span class="dot" style="background:#8b5cd6"></span>Recency Weighted</span>
-          <span class="model-badge"><span class="dot" style="background:#d33b46"></span>Monte Carlo</span>
-        </div>
+        <a class="btn plain sm" href="#/predict">Whole week of predictions</a>
       </div>
+      <div class="panel"><ol class="timetable" id="todayBoard"><li class="empty">Loading today's draws</li></ol></div>
     </div>
   </section>
 
-  <!-- ==================== RESULTS ==================== -->
-  <section id="results">
-    <div class="pagehead">
-      <h1>Draw Results</h1>
-      <span class="sub" id="daySub"></span>
-    </div>
-
-    <div class="notice info" id="pastNotice" style="display:none">
-      <div>Showing results for a previous day. <b>Prize payouts shown for the current day only</b>.</div>
-    </div>
-
-    <div id="dayContent"><div class="card"><div class="empty">Loading results...</div></div></div>
-  </section>
-
-  <!-- ==================== FREQUENCY ==================== -->
-  <section id="stats" style="margin-top:34px">
-    <div class="pagehead">
-      <h1>Number Frequency</h1>
-      <span class="sub">How often each number has been drawn</span>
-    </div>
-    <div class="notice care">
-      <div><b>Every draw is independent.</b> These counts describe what has happened in the past.
-      They cannot predict future draws. A number drawn often is no more or less likely to appear next time
-      than any other. Please play for enjoyment, within your means.</div>
-    </div>
-    <div class="card">
-      <header><h3>Frequency by game</h3><span class="hint" id="freqRange"></span></header>
-      <div class="body">
-        <div class="row" style="margin-bottom:14px">
-          <div class="field">
-            <label for="freqGame">Game</label>
-            <select id="freqGame">
-              <option value="play_way">Play Way (1-36)</option>
-              <option value="pick3">Daily Pick 3 (digits 0-9)</option>
-              <option value="cash4">Daily Cash 4 (digits 0-9)</option>
-              <option value="cash_pop">Cash Pop (1-15)</option>
-              <option value="lotto">Lotto (1-34)</option>
-              <option value="super6">Super 6 (1-28)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="freqSort">Order</label>
-            <select id="freqSort">
-              <option value="number">By number</option>
-              <option value="most">Most drawn first</option>
-              <option value="least">Least drawn first</option>
-            </select>
-          </div>
+  <section class="section" id="check">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Check my numbers</h2>
+          <p>Enter the numbers you played and see every draw they matched.</p>
         </div>
-        <div class="freqgrid" id="freqGrid"></div>
-        <p style="font-size:12.5px;color:var(--ink-3);margin:14px 0 0" id="freqNote"></p>
       </div>
+      <form class="panel panel-pad" id="checkForm">
+        <div class="formrow">
+          <div class="field" style="flex:0 1 200px">
+            <label for="ckGame">Game</label>
+            <select id="ckGame"></select>
+          </div>
+          <div class="field" style="flex:2 1 240px">
+            <label for="ckNums" id="ckNumsLabel">Your numbers</label>
+            <input id="ckNums" inputmode="numeric" autocomplete="off" placeholder="e.g. 4 0 7">
+          </div>
+          <div class="field" style="flex:0 1 180px">
+            <label for="ckRange">Look back</label>
+            <select id="ckRange">
+              <option value="7">Last 7 days</option>
+              <option value="30" selected>Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="365">Last year</option>
+              <option value="100000">All history</option>
+            </select>
+          </div>
+          <button class="btn red" type="submit">Check numbers</button>
+        </div>
+        <p class="note" id="ckHint"></p>
+        <div class="check-out" id="checkOut" aria-live="polite"></div>
+      </form>
     </div>
   </section>
 
-  <!-- ==================== POSITION FREQUENCY ==================== -->
-  <section id="position-freq" style="margin-top:34px">
-    <div class="pagehead">
-      <h1>Position Frequency</h1>
-      <span class="sub">Which digits appear most in each position</span>
-    </div>
-    <div class="notice info">
-      <div><b>Position analysis for digit games.</b> Shows which digits (0-9) are drawn most frequently in each position.
-      For example, Position 1 is the first digit drawn, Position 2 is the second, and so on. This helps identify
-      whether certain digits tend to cluster in specific positions over time.</div>
-    </div>
-
-    <div class="card">
-      <header>
-        <h3>Daily Pick 3 - Position Frequency</h3>
-        <span class="hint" id="p3PosRange">Loading...</span>
-      </header>
-      <div class="body">
-        <div class="row" style="margin-bottom:10px">
-          <div class="field">
-            <label for="p3PosSort">Display</label>
-            <select id="p3PosSort">
-              <option value="top5">Top 5 per position</option>
-              <option value="full">Full heatmap</option>
-            </select>
+  <section class="section">
+    <div class="wrap">
+      <div class="promo">
+        <img alt="" loading="lazy"
+          src="https://images.unsplash.com/photo-1771945484043-3a17fbf57a4b?auto=format&fit=crop&w=1600&q=70">
+        <div class="inner">
+          <h2>Know the moment results land</h2>
+          <p>Create a free account, pick your games, and get an alert on your phone or browser as soon as a new result is posted.</p>
+          <div class="hero-actions">
+            <a class="btn gold" href="#/account">Set up alerts</a>
+            <a class="btn line get-app" id="getAppBtn" href="/app/lottery-insights.apk" hidden>Get the Android app</a>
           </div>
         </div>
-        <div id="p3PosGrid"></div>
-        <p style="font-size:12.5px;color:var(--ink-3);margin:14px 0 0" id="p3PosNote"></p>
-      </div>
-    </div>
-
-    <div class="card">
-      <header>
-        <h3>Daily Cash 4 - Position Frequency</h3>
-        <span class="hint" id="c4PosRange">Loading...</span>
-      </header>
-      <div class="body">
-        <div class="row" style="margin-bottom:10px">
-          <div class="field">
-            <label for="c4PosSort">Display</label>
-            <select id="c4PosSort">
-              <option value="top5">Top 5 per position</option>
-              <option value="full">Full heatmap</option>
-            </select>
-          </div>
-        </div>
-        <div id="c4PosGrid"></div>
-        <p style="font-size:12.5px;color:var(--ink-3);margin:14px 0 0" id="c4PosNote"></p>
+        <p class="photo-credit">Dr. Groom's Beach. Photo: <a href="https://unsplash.com/photos/VHjY9XrkIEo?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">Hugh Whyte</a>, Unsplash</p>
       </div>
     </div>
   </section>
+</section>
 
-  <!-- ==================== DOWNLOAD ==================== -->
-  <section id="download" style="margin-top:34px">
-    <div class="pagehead">
-      <h1>Download Results Data</h1>
-      <span class="sub">Free and open - 2018 to present</span>
+<!-- ========================================================= RESULTS -->
+<section data-view="results" hidden>
+  <div class="pagehero">
+    <img alt="" loading="lazy" src="https://images.unsplash.com/photo-1633000953189-cac7f555748f?auto=format&fit=crop&w=1800&q=70">
+    <div class="wrap">
+      <h1>Results</h1>
+      <p>Every draw from every game, day by day for the last two years. Prize payouts show on the day of the draw only.</p>
     </div>
-    <div class="card">
-      <header><h3>Filtered export</h3><span class="hint">CSV or JSON</span></header>
-      <div class="body">
-        <div class="row">
-          <div class="field">
-            <label for="dlGame">Game</label>
-            <select id="dlGame">
-              <option value="">All games</option>
-              <option value="play_way">Play Way</option>
-              <option value="pick3">Daily Pick 3</option>
-              <option value="cash4">Daily Cash 4</option>
-              <option value="cash_pop">Cash Pop</option>
-              <option value="lotto">Lotto</option>
-              <option value="super6">Super 6</option>
-            </select>
+    <p class="photo-credit">The Carenage, St. George's. Photo: <a href="https://unsplash.com/photos/Q5ax4B2CgAM?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">Kenrick Baksh</a>, Unsplash</p>
+  </div>
+  <div class="wrap section">
+    <div class="datebar">
+      <button class="btn plain sm" id="prevDay" aria-label="Previous day">&#8249; Previous</button>
+      <span class="date" id="dateLabel" aria-live="polite"></span>
+      <button class="btn plain sm" id="nextDay" aria-label="Next day">Next &#8250;</button>
+      <span class="calwrap">
+        <button class="btn plain sm" id="calBtn" aria-haspopup="dialog" aria-expanded="false">Choose a date</button>
+        <div class="calpop" id="calPop" role="dialog" aria-label="Choose a date" hidden>
+          <div class="calhead">
+            <button id="calPrev" aria-label="Previous month">&#8249;</button>
+            <b id="calTitle"></b>
+            <button id="calNext" aria-label="Next month">&#8250;</button>
           </div>
-          <div class="field"><label for="dlFrom">From</label><input type="date" id="dlFrom"></div>
-          <div class="field"><label for="dlTo">To</label><input type="date" id="dlTo"></div>
-          <div class="field">
-            <label for="dlFmt">Format</label>
-            <select id="dlFmt"><option value="csv">CSV</option><option value="json">JSON</option></select>
-          </div>
-          <button class="btn primary" id="dlBtn">Download</button>
+          <div class="caldow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+          <div class="calgrid" id="calGrid"></div>
+          <p class="note" style="margin:8px 0 0">Green dot: results were posted that day</p>
         </div>
-        <p style="font-size:12.8px;color:var(--ink-3);margin:14px 0 0" id="dlCount"></p>
-        <div class="notice info" style="margin:14px 0 0">
-          <div><b>Opening in Excel?</b> Choose "Do not convert" / import as <b>Text</b>, or Excel will strip leading
-          zeros. A Pick 3 result of <span class="mono">0,0,4</span> would become <span class="mono">4</span>.
-          Every field is quoted to help prevent this.</div>
+      </span>
+      <button class="btn harbour sm" id="todayBtn">Today</button>
+    </div>
+    <div id="dayContent"></div>
+    <div class="sponsors" id="sponsors-results" hidden></div>
+  </div>
+</section>
+
+<!-- ===================================================== PREDICTIONS -->
+<section data-view="predict" hidden>
+  <div class="pagehero">
+    <img alt="" loading="lazy" src="https://images.unsplash.com/photo-1734452860906-4264ef53b7d1?auto=format&fit=crop&w=1800&q=70">
+    <div class="wrap">
+      <h1>Predictions</h1>
+      <p>Picks for every draw of every game, Monday to Saturday, from five statistical models that retrain on the full draw history after each new result.</p>
+    </div>
+    <p class="photo-credit">St. George's Harbour. Photo: <a href="https://unsplash.com/photos/rh4kO9MUWv4?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">Hugh Whyte</a>, Unsplash</p>
+  </div>
+  <div class="wrap section">
+    <div class="care" style="margin-bottom:22px">
+      <div><b>For fun and study, not a promise.</b> Every draw is random and independent, so no model can change your odds.
+      The odds for each game are shown beside its picks. Play only what you can afford to lose.</div>
+    </div>
+    <div id="predOff" hidden class="panel panel-pad empty"><b>Predictions are paused</b>They will be back shortly.</div>
+    <div id="predOn">
+      <div class="daytabs" role="tablist" id="dayTabs" aria-label="Draw day"></div>
+      <div class="seg-ctl" id="predFilter" role="group" aria-label="Filter by game" style="margin-bottom:16px"></div>
+      <div class="panel"><ol class="timetable" id="predList"><li class="empty">Training the models on every past draw</li></ol></div>
+      <p class="note" id="predMeta"></p>
+
+      <div class="sec-head" style="margin-top:36px">
+        <div>
+          <h2>Track record</h2>
+          <p>Each prediction is frozen ten minutes before its draw and then checked against the real result. Chance is shown beside it so you can judge for yourself.</p>
         </div>
       </div>
-    </div>
+      <div class="panel panel-pad scroll-x" id="trackRecord"><p class="note">Loading the track record</p></div>
 
-    <div class="card">
-      <header><h3>Full archive by year</h3><span class="hint">complete history</span></header>
-      <div class="body">
-        <p style="margin:0 0 4px;font-size:13.5px;color:var(--ink-2)">
-          One row per draw, all six games. Columns: draw date and time, game, draw period,
-          draw number, winning numbers, Play&nbsp;Way symbol, free-ticket letter, multiplier and jackpot.
-        </p>
-        <div class="yearlinks" id="yearLinks"></div>
+      <div class="sec-head" style="margin-top:36px"><div><h2>How the picks are made</h2></div></div>
+      <div class="panel panel-pad">
+        <p style="margin-top:0">Each draw gets its own pick. The engine looks at the whole history of that game, the history of the same draw time (for example every Evening draw), and the same weekday, then combines five models:</p>
+        <div class="models">
+          <div><b>Frequency (25%)</b><span>How often each number has come up, smoothed so small samples do not overreact.</span></div>
+          <div><b>Markov chain (20%)</b><span>Which numbers have tended to follow the most recent result, projected forward to the target draw.</span></div>
+          <div><b>Overdue numbers (20%)</b><span>Numbers that have gone longest past their usual gap between appearances.</span></div>
+          <div><b>Recent form (20%)</b><span>Recent draws count more than old ones, fading by 3% per draw.</span></div>
+          <div><b>Monte Carlo (15%)</b><span>10,000 simulated draws from the blended model; numbers that win most often score higher.</span></div>
+        </div>
+        <p class="note" style="margin-bottom:0">The model score shows how strongly the five models agree on a pick. It is not a chance of winning.</p>
+      </div>
+      <div class="sponsors" id="sponsors-predictions" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== STATS -->
+<section data-view="stats" hidden>
+  <div class="pagehero">
+    <img alt="" loading="lazy" src="https://images.unsplash.com/photo-1733089048322-041903d7eff8?auto=format&fit=crop&w=1800&q=70">
+    <div class="wrap">
+      <h1>Number stats</h1>
+      <p>How often every number has been drawn, which ones are running hot or cold, and where each digit lands in Pick 3 and Cash 4.</p>
+    </div>
+    <p class="photo-credit">Grand Etang National Park. Photo: <a href="https://unsplash.com/photos/QpCA9wbjte0?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">Hugh Whyte</a>, Unsplash</p>
+  </div>
+  <div class="wrap section">
+    <div class="seg-ctl" id="statGame" role="group" aria-label="Choose a game" style="margin-bottom:18px"></div>
+    <div class="panel panel-pad">
+      <div class="sec-head" style="margin-bottom:12px">
+        <div><h2 id="freqTitle">Frequency</h2><p id="freqNote" class="note" style="margin:6px 0 0"></p></div>
+        <div class="seg-ctl" id="freqSort" role="group" aria-label="Sort">
+          <button aria-pressed="true" data-sort="number">By number</button>
+          <button aria-pressed="false" data-sort="most">Most drawn</button>
+          <button aria-pressed="false" data-sort="least">Least drawn</button>
+        </div>
+      </div>
+      <div class="statgrid" id="freqGrid"></div>
+    </div>
+    <div class="trio" id="hotCold"></div>
+
+    <div class="sec-head" style="margin-top:40px">
+      <div>
+        <h2>Digit positions</h2>
+        <p>Pick 3 and Cash 4 draw one ball from each machine. This shows which digit lands most in each position. With ten digits, an even spread would be 10% each.</p>
+      </div>
+      <div class="seg-ctl" id="posGame" role="group" aria-label="Game">
+        <button aria-pressed="true" data-g="pick3">Pick 3</button>
+        <button aria-pressed="false" data-g="cash4">Cash 4</button>
       </div>
     </div>
-  </section>
+    <div class="panel panel-pad">
+      <div class="scroll-x" id="posTop"></div>
+      <details class="how"><summary>Show every digit in every position</summary><div class="scroll-x" id="posHeat" style="margin-top:12px"></div></details>
+      <p class="note" id="posNote" style="margin-bottom:0"></p>
+    </div>
+
+    <div class="care" style="margin-top:22px">
+      <div><b>Past counts do not predict the next draw.</b> A number drawn often is no more or less likely to come up next time than any other.</div>
+    </div>
+
+    <div class="sec-head" style="margin-top:40px" id="download">
+      <div><h2>Download the data</h2><p>Free, every draw since 2018. Choose a game and dates, or take a whole year.</p></div>
+    </div>
+    <div class="panel panel-pad">
+      <div class="formrow">
+        <div class="field"><label for="dlGame">Game</label>
+          <select id="dlGame"><option value="">All games</option></select></div>
+        <div class="field"><label for="dlFrom">From</label><input type="date" id="dlFrom"></div>
+        <div class="field"><label for="dlTo">To</label><input type="date" id="dlTo"></div>
+        <div class="field" style="flex:0 1 120px"><label for="dlFmt">Format</label>
+          <select id="dlFmt"><option value="csv">CSV</option><option value="json">JSON</option></select></div>
+        <button class="btn harbour" id="dlBtn" type="button">Download</button>
+      </div>
+      <p class="note" id="dlCount"></p>
+      <p class="note">Opening in Excel? Import the file as text, or Excel will drop leading zeros (a Pick 3 result of 0,0,4 would become 4).</p>
+      <div class="balls" id="yearLinks" style="gap:8px;margin-top:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================= ACCOUNT -->
+<section data-view="account" hidden>
+  <div class="wrap section" id="accountRoot"></div>
+</section>
+
+<!-- =========================================================== ABOUT -->
+<section data-view="about" hidden>
+  <div class="wrap section">
+    <div class="prose">
+      <h2>An independent site for players</h2>
+      <p>Spice Isle Lottery Insights is a free, independent website and Android app for people who play Grenada's lottery games.
+      It is <b>not affiliated with, endorsed by or operated by the National Lotteries Authority (NLA) of Grenada</b>.
+      We collect published draw results and add tools players asked for: alerts, history, number statistics, a number checker and model-based picks.</p>
+      <p>Results here can be delayed or, rarely, wrong. Before you claim a prize, always confirm the winning numbers with an authorised lottery agent or the official draw records, which take priority over anything shown here.</p>
+
+      <h2>Play responsibly</h2>
+      <p>You must be 18 or older to play. Set a budget before you play and stick to it, never chase losses, and treat any spending on the lottery as the cost of entertainment.
+      If gambling stops being fun, take a break and talk to someone you trust.</p>
+
+      <h2>About the predictions</h2>
+      <p>The prediction engine uses real statistical methods: Bayesian frequency, Markov chains, mean reversion, exponentially weighted recent form and Monte Carlo simulation.
+      They describe patterns in past draws. A fair lottery draw has no memory, so these picks have the same chance as any other numbers.
+      We publish a track record against pure chance on the Predictions page so you can see that for yourself.</p>
+
+      <h2>Your privacy</h2>
+      <p>Browsing needs no account. We count anonymous page visits to understand which features are used. If you create an account we store your email address, your alert choices and any numbers you save, only to run your alerts. You can delete your account at any time from your account page.</p>
+
+      <h2>Photo credits</h2>
+      <p>All photos are of Grenada, used free under the <a href="https://unsplash.com/license?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">Unsplash License</a>. Thank you to the photographers.</p>
+      <ul class="credits">
+        <li><img alt="" loading="lazy" src="https://images.unsplash.com/photo-1587357351802-437cbd24a6a3?auto=format&fit=crop&w=200&q=60"><span>Grand Anse Beach, by <a href="https://unsplash.com/@opixels?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">Hugh Whyte</a> (<a href="https://unsplash.com/photos/PP9YobROlN4?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">photo</a>)</span></li>
+        <li><img alt="" loading="lazy" src="https://images.unsplash.com/photo-1734452860906-4264ef53b7d1?auto=format&fit=crop&w=200&q=60"><span>St. George's Harbour, by <a href="https://unsplash.com/@opixels?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">Hugh Whyte</a> (<a href="https://unsplash.com/photos/rh4kO9MUWv4?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">photo</a>)</span></li>
+        <li><img alt="" loading="lazy" src="https://images.unsplash.com/photo-1633000953189-cac7f555748f?auto=format&fit=crop&w=200&q=60"><span>The Carenage, St. George's, by <a href="https://unsplash.com/@kenrick?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">Kenrick Baksh</a> (<a href="https://unsplash.com/photos/Q5ax4B2CgAM?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">photo</a>)</span></li>
+        <li><img alt="" loading="lazy" src="https://images.unsplash.com/photo-1771945484043-3a17fbf57a4b?auto=format&fit=crop&w=200&q=60"><span>Dr. Groom's Beach, by <a href="https://unsplash.com/@opixels?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">Hugh Whyte</a> (<a href="https://unsplash.com/photos/VHjY9XrkIEo?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">photo</a>)</span></li>
+        <li><img alt="" loading="lazy" src="https://images.unsplash.com/photo-1733089048322-041903d7eff8?auto=format&fit=crop&w=200&q=60"><span>Grand Etang National Park, by <a href="https://unsplash.com/@opixels?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">Hugh Whyte</a> (<a href="https://unsplash.com/photos/QpCA9wbjte0?utm_source=lottery_insights&amp;utm_medium=referral" target="_blank" rel="noopener">photo</a>)</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
 
 </main>
 
-<footer>
+<footer class="site">
   <div class="wrap">
     <div>
-      <b style="color:#fff;font-family:var(--display)">Spice Isle Lottery Insights</b><br>
-      Independent Grenada lottery results and analytics
+      <p style="margin-top:0"><b>Spice Isle Lottery Insights</b><br>Independent Grenada lottery results, alerts and number insights.</p>
+      <p>Not affiliated with, endorsed by or operated by the National Lotteries Authority of Grenada. Official draw records take priority over anything shown here.</p>
+      <p><a href="#/about">About, privacy and photo credits</a></p>
     </div>
-    <div class="fine">
-      <b style="color:#e6b800">Disclaimer:</b> This website is an independent, community-driven resource and is
-      <b>not affiliated with, endorsed by, or operated by the National Lotteries Authority (NLA) of Grenada</b>.
-      Results are sourced from publicly available draw data and are provisional. In the event of any discrepancy,
-      the official NLA draw records prevail. Predictions are generated by statistical models for entertainment
-      and analytical purposes only. No prediction system can guarantee lottery wins. You must be 18 or over
-      to play. If gambling stops being fun, please seek help.
+    <div class="footrow">
+      <span class="age" aria-label="18 and over">18+</span>
+      <p style="margin:0">Play for fun, within your means. Predictions are statistical estimates for entertainment and cannot change the odds of any draw. If gambling stops being fun, take a break and talk to someone you trust.</p>
     </div>
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script>
-/* ------------------------------------------------------------------ config */
-const SUPABASE_URL = window.NLA_SUPABASE_URL || 'https://wynigmiquitkuujgviqg.supabase.co';
-const SUPABASE_KEY = window.NLA_SUPABASE_KEY || 'sb_publishable_jzLBo2aJLtJ2jx4uAM4dVQ_qDmLlCZd';
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const MAX_DAYS_BACK = 720;
-const GAME = {
-  play_way:{name:'Play Way',    cls:'b-playway', hint:'1 to 36'},
-  pick3:   {name:'Daily Pick 3',cls:'b-pick3',   hint:'000 to 999'},
-  cash4:   {name:'Daily Cash 4',cls:'b-cash4',   hint:'0000 to 9999'},
-  cash_pop:{name:'Cash Pop',    cls:'b-cashpop', hint:'1 to 15'},
-  lotto:   {name:'Lotto',       cls:'b-lotto',   hint:'5 from 1 to 34'},
-  super6:  {name:'Super 6',     cls:'b-super6',  hint:'6 from 1 to 28'},
-};
-const DAILY_ORDER = ['mid_morning','midday','mid_afternoon','evening'];
-const POP_ORDER   = ['kick_off','lunch','mid_rush','after_work','prime_time'];
-const SLOT = {
-  mid_morning:['Mid-Morning Draw','9:45 am'], midday:['Midday Draw','12:45 pm'],
-  mid_afternoon:['Mid-Afternoon Draw','4:45 pm'], evening:['Evening Draw','7:45 pm'],
-  kick_off:['Morning Pop','8:45 am'], lunch:['Midday Pop','11:45 am'],
-  mid_rush:['Afternoon Pop','2:45 pm'], after_work:['Evening Pop','5:45 pm'],
-  prime_time:['Night Pop','8:45 pm'],
-};
-const SYMBOLS=['SUN','FISH','HOUSE','CROSSROAD','DOG','DEATH','MONEY','SPIDER','CAT','POLICE','SNAKE','CAR',
-'BLACK BIRD','OLD WOMAN','LIZARD','BUS DRIVER','MONGOOSE','LOVE-MAKING','BLOOD','BELLY','WEDDING','GARBAGE',
-'RAT','STRONG MAN','FIRE','YARD FOWL','SPIRIT','BOAT','SICKNESS','BEAUTIFUL WOMAN','COCKROACH','DIRTY WATER',
-'CENTIPEDE','MACKO','CRAPAUD','VAGRANT'];
-const symbolFor = n => SYMBOLS[Number(n)-1] || '';
-
-/* Game draw schedule: which day-of-week each game runs */
-const GAME_SCHEDULE = {
-  play_way: [1,2,3,4,5,6],  // Mon-Sat
-  pick3:    [1,2,3,4,5,6],
-  cash4:    [1,2,3,4,5,6],
-  cash_pop: [1,2,3,4,5,6],
-  lotto:    [1,3,5],          // Mon, Wed, Fri
-  super6:   [2,3,5,6],        // Tue, Wed, Fri, Sat
-};
-const DOW_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-
-const gdToday = () => {
-  const d = new Date(Date.now() - 4*3600*1000);
-  return d.toISOString().slice(0,10);
-};
-const ORD = n => { const s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); };
-const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const DAYS=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
-function longDate(iso){
-  const [y,m,d]=iso.split('-').map(Number);
-  const dt=new Date(Date.UTC(y,m-1,d));
-  return `${DAYS[dt.getUTCDay()]} ${ORD(d)} ${MONTHS[m-1].toUpperCase()} ${y}`;
-}
-const money = v => v==null ? null :
-  '$' + Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
-let current = gdToday();
-
-/* ------------------------------------------------------------ rendering */
-function ballsFor(game, numbers){
-  const cls = GAME[game].cls;
-  const parts = String(numbers).split(',').filter(x=>x!=='');
-  const small = parts.length > 5;
-  return parts.map(n=>{
-    const label = (game==='pick3'||game==='cash4') ? n : String(Number(n));
-    return `<span class="ball ${cls}${small?' sm':''}">${esc(label)}</span>`;
-  }).join('');
-}
-
-function drawRow(r, isToday){
-  const g = GAME[r.game];
-  const slot = r.period ? (SLOT[r.period]||[r.period,''])
-                        : [g.name+' Draw', r.game==='lotto'||r.game==='super6' ? '7:45 pm' : ''];
-  let right = '';
-  if (isToday && r.payout != null)
-    right = `<div class="payout">${money(r.payout)}<small>Total payout</small></div>`;
-  else if (r.jackpot != null)
-    right = `<div class="jackpot">${money(r.jackpot)}<small>Jackpot</small></div>`;
-
-  const extras = [];
-  if (r.game==='play_way') {
-    const s = symbolFor(r.numbers);
-    if (s) {
-      const n = String(Number(r.numbers)).padStart(2,'0');
-      extras.push(`<span class="sym">`
-        + `<img class="symimg" src="assets/playway/${n}.png" alt="" onerror="this.remove()">`
-        + `${esc(s)}</span>`);
-    }
-  }
-  if (r.multiplier){
-    const f = String(r.multiplier).toLowerCase();
-    extras.push(
-      `<span class="mx">`
-      + `<span class="mx-label">Multi-X</span>`
-      + `<img class="mx-ball" src="assets/balls/multix-${f}.png" alt="${esc(r.multiplier)}"`
-      + ` onerror="this.outerHTML='<span class=\\'mx-badge\\'>${esc(r.multiplier)}</span>'">`
-      + `</span>`);
-  }
-  if (r.free_ticket_letter) extras.push(`<span class="ball b-letter sm">${esc(r.free_ticket_letter)}</span>`);
-
-  return `<div class="draw">
-    <div class="slot"><b>${esc(slot[0])}</b><span>${esc(slot[1])}</span></div>
-    <div class="balls">${ballsFor(r.game, r.numbers)}${extras.join('')}</div>
-    ${right}
-  </div>`;
-}
-
-function renderDay(rows, date){
-  const isToday = date === gdToday();
-  document.getElementById('pastNotice').style.display = isToday ? 'none' : '';
-  document.getElementById('daySub').textContent = longDate(date);
-  document.getElementById('dateLabel').textContent = date;
-
-  if (!rows.length){
-    document.getElementById('dayContent').innerHTML =
-      `<div class="card"><div class="empty"><b>No results published for this day</b>
-       Results appear here shortly after each draw.</div></div>`;
-    return;
-  }
-
-  const order = ['play_way','pick3','cash4','cash_pop','lotto','super6'];
-  const byGame = {};
-  rows.forEach(r => (byGame[r.game] ||= []).push(r));
-
-  let html = '';
-  for (const g of order){
-    const rs = byGame[g];
-    if (!rs || !rs.length) continue;
-    const ord = (g==='cash_pop') ? POP_ORDER : DAILY_ORDER;
-    rs.sort((a,b)=> (ord.indexOf(a.period)) - (ord.indexOf(b.period)));
-    html += `<div class="card">
-      <header>
-        <h3>${esc(GAME[g].name)}</h3><span class="hint">${esc(GAME[g].hint)}</span></header>
-      <div class="body">${rs.map(r=>drawRow(r,isToday)).join('')}</div>
-    </div>`;
-  }
-  document.getElementById('dayContent').innerHTML = html;
-}
-
-/* --------------------------------------------------------------- loading */
-async function loadDay(date){
-  document.getElementById('dayContent').innerHTML =
-    '<div class="card"><div class="empty">Loading results...</div></div>';
-  const { data, error } = await db.from('public_results').select('*').eq('draw_date', date);
-  if (error){
-    document.getElementById('dayContent').innerHTML =
-      `<div class="card"><div class="empty"><b>Results are temporarily unavailable</b>
-       Please try again shortly.</div></div>`;
-    console.error(error);
-    return;
-  }
-  renderDay(data||[], date);
-}
-
-function shift(days){
-  const d = new Date(current+'T00:00:00Z');
-  d.setUTCDate(d.getUTCDate()+days);
-  const iso = d.toISOString().slice(0,10);
-  const today = gdToday();
-  const oldest = new Date(new Date(today+'T00:00:00Z').getTime() - MAX_DAYS_BACK*86400000)
-                   .toISOString().slice(0,10);
-  if (iso > today || iso < oldest) return;
-  current = iso; loadDay(current); updateNav();
-}
-function updateNav(){
-  const today = gdToday();
-  const oldest = new Date(new Date(today+'T00:00:00Z').getTime() - MAX_DAYS_BACK*86400000)
-                   .toISOString().slice(0,10);
-  document.getElementById('next').disabled = current >= today;
-  document.getElementById('prev').disabled = current <= oldest;
-  const live = current === today;
-  document.getElementById('liveDot').style.display = live ? '' : 'none';
-  document.getElementById('liveText').textContent = live
-    ? 'Live updates after each draw' : 'Viewing a past day';
-}
-
-document.getElementById('prev').onclick = ()=>shift(-1);
-document.getElementById('next').onclick = ()=>shift(1);
-document.getElementById('todayBtn').onclick = ()=>{ current=gdToday(); loadDay(current); updateNav(); };
-
-/* ------------------------------------------------------- month calendar */
-let calMonth = null;
-const daysWithResults = new Map();
-
-const isoFn = d => d.toISOString().slice(0,10);
-const oldestAllowed = () => isoFn(new Date(
-  new Date(gdToday()+'T00:00:00Z').getTime() - MAX_DAYS_BACK*86400000));
-
-async function fetchMonthDays(ym){
-  if (daysWithResults.has(ym)) return daysWithResults.get(ym);
-  const set = new Set();
-  daysWithResults.set(ym, set);
-  const first = ym + '-01';
-  const [y,m] = ym.split('-').map(Number);
-  const last = isoFn(new Date(Date.UTC(y, m, 0)));
-  try{
-    const { data } = await db.from('public_results')
-      .select('draw_date').gte('draw_date', first).lte('draw_date', last);
-    (data||[]).forEach(r => set.add(r.draw_date));
-  } catch(e){}
-  return set;
-}
-
-async function renderCal(){
-  if (!calMonth) calMonth = new Date(current+'T00:00:00Z');
-  const y = calMonth.getUTCFullYear(), m = calMonth.getUTCMonth();
-  const ym = `${y}-${String(m+1).padStart(2,'0')}`;
-  document.getElementById('calTitle').textContent = `${MONTHS[m]} ${y}`;
-
-  const today = gdToday(), oldest = oldestAllowed();
-  const firstDow = new Date(Date.UTC(y,m,1)).getUTCDay();
-  const daysIn = new Date(Date.UTC(y,m+1,0)).getUTCDate();
-
-  const prevEnd = isoFn(new Date(Date.UTC(y,m,0)));
-  const nextStart = isoFn(new Date(Date.UTC(y,m+1,1)));
-  document.getElementById('calPrev').disabled = prevEnd < oldest;
-  document.getElementById('calNext').disabled = nextStart > today;
-
-  let html = '';
-  for (let i=0;i<firstDow;i++) html += '<button class="blank" disabled></button>';
-  for (let d=1; d<=daysIn; d++){
-    const ds = `${ym}-${String(d).padStart(2,'0')}`;
-    const disabled = ds > today || ds < oldest;
-    const cls = [ ds===current?'sel':'', ds===today?'today':'' ].filter(Boolean).join(' ');
-    html += `<button data-d="${ds}" class="${cls}" ${disabled?'disabled':''}>${d}</button>`;
-  }
-  const grid = document.getElementById('calGrid');
-  grid.innerHTML = html;
-
-  const set = await fetchMonthDays(ym);
-  grid.querySelectorAll('button[data-d]').forEach(b=>{
-    if (set.has(b.dataset.d)) b.classList.add('has');
-  });
-}
-
-document.getElementById('calBtn').onclick = (e)=>{
-  e.stopPropagation();
-  const pop = document.getElementById('calPop');
-  const open = pop.classList.toggle('hidden');
-  document.getElementById('calBtn').setAttribute('aria-expanded', String(!open));
-  if (!open){ calMonth = new Date(current+'T00:00:00Z'); renderCal(); }
-};
-document.getElementById('calPop').onclick = e=>{
-  e.stopPropagation();
-  const b = e.target.closest('button[data-d]');
-  if (!b || b.disabled) return;
-  current = b.dataset.d;
-  document.getElementById('calPop').classList.add('hidden');
-  document.getElementById('calBtn').setAttribute('aria-expanded','false');
-  loadDay(current); updateNav();
-};
-document.getElementById('calPrev').onclick = ()=>{
-  calMonth = new Date(Date.UTC(calMonth.getUTCFullYear(), calMonth.getUTCMonth()-1, 1)); renderCal();
-};
-document.getElementById('calNext').onclick = ()=>{
-  calMonth = new Date(Date.UTC(calMonth.getUTCFullYear(), calMonth.getUTCMonth()+1, 1)); renderCal();
-};
-document.addEventListener('click', ()=>{
-  document.getElementById('calPop').classList.add('hidden');
-  document.getElementById('calBtn').setAttribute('aria-expanded','false');
-});
-document.addEventListener('keydown', e=>{
-  if (e.key==='Escape') document.getElementById('calPop').classList.add('hidden');
-});
-
-setInterval(()=>{ if (current === gdToday()) loadDay(current); }, 90000);
-
-/* ------------------------------------------------------------ frequency */
-let FREQ = null;
-const RANGE = { play_way:[1,36], cash_pop:[1,15], lotto:[1,34], super6:[1,28], pick3:[0,9], cash4:[0,9] };
-
-function tabulateFreq(rows){
-  const out = {};
-  for (const r of rows){
-    const o = out[r.game] || (out[r.game] = {draws:0, counts:{}, first:r.date, last:r.date});
-    o.draws++;
-    for (const p of String(r.numbers||'').split(',')){
-      if (p.trim()==='') continue;
-      const k = String(Number(p));
-      o.counts[k] = (o.counts[k]||0) + 1;
-    }
-    if (r.date < o.first) o.first = r.date;
-    if (r.date > o.last)  o.last  = r.date;
-  }
-  return out;
-}
-async function loadFreq(){
-  try{
-    const res = await fetch('/api/archive?format=json');
-    if (!res.ok) throw new Error('endpoint unavailable');
-    const data = await res.json();
-    FREQ = tabulateFreq(data.map(r=>({date:r.draw_date, game:r.game, numbers:r.winning_numbers})));
-    return renderFreq();
-  } catch(e){ console.warn('Live frequency unavailable, using bundled archive.', e); }
-  try{
-    const rows = await archive();
-    FREQ = tabulateFreq(rows.map(r=>({date:r[0], game:r[2], numbers:r[6]})));
-    return renderFreq();
-  } catch(e){ console.warn('Bundled archive unavailable.', e); }
-  try{ FREQ = await (await fetch('data/frequency.json')).json(); renderFreq(); }
-  catch(e){ document.getElementById('freqGrid').innerHTML =
-    '<p style="color:var(--ink-3)">Frequency data is unavailable.</p>'; }
-}
-function renderFreq(){
-  if (!FREQ) return;
-  const g = document.getElementById('freqGame').value;
-  const sort = document.getElementById('freqSort').value;
-  const s = FREQ[g];
-  if (!s){ document.getElementById('freqGrid').innerHTML='<p style="color:var(--ink-3)">No results yet for this game.</p>'; document.getElementById('freqNote').textContent=''; document.getElementById('freqRange').textContent=''; return; }
-  const [lo,hi] = RANGE[g];
-  let items = [];
-  for (let n=lo;n<=hi;n++) items.push({n, c: s.counts[String(n)]||0});
-  if (sort==='most') items.sort((a,b)=>b.c-a.c);
-  if (sort==='least') items.sort((a,b)=>a.c-b.c);
-  const max = Math.max(...items.map(i=>i.c),1);
-  document.getElementById('freqGrid').innerHTML = items.map(i=>`
-    <div class="freq" title="${i.n}: drawn ${i.c} times">
-      <div class="bar" style="height:${Math.round(i.c/max*100)}%"></div>
-      <span class="n">${i.n}</span><span class="c">${i.c}</span>
-    </div>`).join('');
-  const label = (g==='pick3'||g==='cash4') ? 'digit positions' : 'draws';
-  document.getElementById('freqNote').textContent =
-    `Based on ${s.draws.toLocaleString()} ${GAME[g].name} ${label} from ${s.first} to ${s.last}. `
-    + `Counts show how many times each number has been drawn historically.`;
-  document.getElementById('freqRange').textContent = `${s.first} → ${s.last}`;
-}
-document.getElementById('freqGame').onchange = renderFreq;
-document.getElementById('freqSort').onchange = renderFreq;
-
-/* ======================================================
-   POSITION FREQUENCY ENGINE (Pick 3 & Cash 4)
-   ====================================================== */
-let POS_DATA = null;
-
-function tabulatePositionFreq(rows){
-  const pick3 = {positions:[ {},{},{} ], draws:0, first:null, last:null};
-  const cash4 = {positions:[ {},{},{},{} ], draws:0, first:null, last:null};
-
-  for (const r of rows){
-    if (r.game !== 'pick3' && r.game !== 'cash4') continue;
-    const target = r.game === 'pick3' ? pick3 : cash4;
-    const nums = String(r.numbers||'').split(',');
-    target.draws++;
-    if (!target.first || r.date < target.first) target.first = r.date;
-    if (!target.last || r.date > target.last) target.last = r.date;
-    for (let i = 0; i < target.positions.length && i < nums.length; i++){
-      const digit = nums[i].trim();
-      if (digit === '') continue;
-      target.positions[i][digit] = (target.positions[i][digit]||0) + 1;
-    }
-  }
-  return {pick3, cash4};
-}
-
-function renderPositionFreq(game, containerId, rangeId, noteId, sortId){
-  if (!POS_DATA) return;
-  const data = POS_DATA[game];
-  if (!data || !data.draws){
-    document.getElementById(containerId).innerHTML = '<p style="color:var(--ink-3)">No data available.</p>';
-    return;
-  }
-  document.getElementById(rangeId).textContent = `${data.first} → ${data.last}`;
-  const mode = document.getElementById(sortId).value;
-  const cls = game === 'pick3' ? 'b-pick3' : 'b-cash4';
-
-  if (mode === 'top5'){
-    // Ranked top-5 table per position
-    let html = '<table class="pos-freq-table"><thead><tr><th>Position</th>';
-    for (let rank=1; rank<=5; rank++) html += `<th>#${rank} Most Frequent</th>`;
-    html += '<th>Draws</th></tr></thead><tbody>';
-
-    for (let p=0; p < data.positions.length; p++){
-      const posMap = data.positions[p];
-      const sorted = Object.entries(posMap).sort((a,b) => b[1]-a[1]);
-      const total = Object.values(posMap).reduce((s,v) => s+v, 0);
-      html += `<tr><td class="pos-label">Position ${p+1}</td>`;
-      for (let rank=0; rank<5; rank++){
-        if (sorted[rank]){
-          const [digit, count] = sorted[rank];
-          const pct = ((count/total)*100).toFixed(1);
-          html += `<td><span class="top-num ${cls}">${digit}</span><span class="cnt">${count}x (${pct}%)</span></td>`;
-        } else {
-          html += '<td>-</td>';
-        }
-      }
-      html += `<td style="font-family:var(--mono);font-size:12px;color:var(--ink-3)">${total.toLocaleString()}</td></tr>`;
-    }
-    html += '</tbody></table>';
-    document.getElementById(containerId).innerHTML = html;
-
-  } else {
-    // Full heatmap: every digit in every position
-    let html = '<table class="pos-freq-table"><thead><tr><th>Position</th>';
-    for (let d=0; d<=9; d++) html += `<th>Digit ${d}</th>`;
-    html += '</tr></thead><tbody>';
-
-    // Find global max for colour scaling
-    let globalMax = 0;
-    for (const posMap of data.positions){
-      for (const v of Object.values(posMap)) if (v > globalMax) globalMax = v;
-    }
-
-    for (let p=0; p < data.positions.length; p++){
-      const posMap = data.positions[p];
-      const total = Object.values(posMap).reduce((s,v)=>s+v,0);
-      html += `<tr><td class="pos-label">Position ${p+1}</td>`;
-      for (let d=0; d<=9; d++){
-        const count = posMap[String(d)] || 0;
-        const pct = total ? ((count/total)*100).toFixed(1) : '0.0';
-        const intensity = globalMax ? count/globalMax : 0;
-        // Heat: green for high, light for low
-        const r = Math.round(240 - intensity*100);
-        const g = Math.round(248 - intensity*40);
-        const b = Math.round(255 - intensity*100);
-        const bg = `rgb(${r},${g},${b})`;
-        const color = intensity > 0.85 ? '#0b2c63' : 'var(--ink-2)';
-        html += `<td><span class="pos-heat" style="background:${bg};color:${color}" title="Digit ${d} in Position ${p+1}: ${count} times (${pct}%)">${count}<br><span style="font-size:9.5px;opacity:.7">${pct}%</span></span></td>`;
-      }
-      html += '</tr>';
-    }
-    html += '</tbody></table>';
-    document.getElementById(containerId).innerHTML = html;
-  }
-
-  document.getElementById(noteId).textContent =
-    `Based on ${data.draws.toLocaleString()} ${GAME[game].name} draws from ${data.first} to ${data.last}. `
-    + `Each draw contributes one digit per position. With 10 possible digits (0-9), uniform expectation is 10.0% per digit per position.`;
-}
-
-async function loadPositionFreq(){
-  try{
-    const rows = await archive();
-    POS_DATA = tabulatePositionFreq(rows.map(r=>({date:r[0], game:r[2], numbers:r[6]})));
-    renderPositionFreq('pick3','p3PosGrid','p3PosRange','p3PosNote','p3PosSort');
-    renderPositionFreq('cash4','c4PosGrid','c4PosRange','c4PosNote','c4PosSort');
-  } catch(e){
-    console.warn('Position frequency failed:', e);
-    document.getElementById('p3PosGrid').innerHTML = '<p style="color:var(--ink-3)">Position data unavailable.</p>';
-    document.getElementById('c4PosGrid').innerHTML = '<p style="color:var(--ink-3)">Position data unavailable.</p>';
-  }
-}
-
-document.getElementById('p3PosSort').onchange = ()=> renderPositionFreq('pick3','p3PosGrid','p3PosRange','p3PosNote','p3PosSort');
-document.getElementById('c4PosSort').onchange = ()=> renderPositionFreq('cash4','c4PosGrid','c4PosRange','c4PosNote','c4PosSort');
-
-
-/* ======================================================
-   PREDICTION ENGINE
-   Five statistical models combined with weighted scoring
-   ====================================================== */
-
-function buildPredictionEngine(rawRows){
-  /* rawRows: array of [date, time, game, gameName, period, drawNum, numbers, ...] */
-  const byGame = {};
-  for (const r of rawRows){
-    const g = r[2];
-    if (!byGame[g]) byGame[g] = [];
-    byGame[g].push({date: r[0], numbers: String(r[6]||'').split(',').map(s=>s.trim()).filter(Boolean)});
-  }
-  // Sort each game by date ascending
-  for (const g in byGame) byGame[g].sort((a,b) => a.date.localeCompare(b.date));
-
-  const predictions = {};
-
-  for (const game in GAME){
-    const draws = byGame[game];
-    if (!draws || draws.length < 20) continue;
-
-    const range = RANGE[game];
-    const lo = range[0], hi = range[1];
-    const isDigitGame = (game === 'pick3' || game === 'cash4');
-    const numCount = game === 'pick3' ? 3 : game === 'cash4' ? 4 : game === 'lotto' ? 5 : game === 'super6' ? 6 : 1;
-
-    if (isDigitGame){
-      // For digit games: predict per position
-      const posCount = numCount;
-      const posPredictions = [];
-
-      for (let pos = 0; pos < posCount; pos++){
-        const posDigits = draws.map(d => d.numbers[pos]).filter(Boolean);
-        const scores = {};
-        for (let d = 0; d <= 9; d++) scores[String(d)] = 0;
-
-        // 1. Frequency analysis (25%)
-        const freqCount = {};
-        for (let d=0; d<=9; d++) freqCount[String(d)] = 0;
-        for (const digit of posDigits) freqCount[digit] = (freqCount[digit]||0) + 1;
-        const maxFreq = Math.max(...Object.values(freqCount), 1);
-        for (const d in freqCount) scores[d] += (freqCount[d]/maxFreq) * 25;
-
-        // 2. Markov chain transitions (20%)
-        const trans = {};
-        for (let i=1; i<posDigits.length; i++){
-          const prev = posDigits[i-1], curr = posDigits[i];
-          if (!trans[prev]) trans[prev] = {};
-          trans[prev][curr] = (trans[prev][curr]||0) + 1;
-        }
-        const lastDigit = posDigits[posDigits.length-1];
-        if (trans[lastDigit]){
-          const total = Object.values(trans[lastDigit]).reduce((s,v)=>s+v,0);
-          const maxT = Math.max(...Object.values(trans[lastDigit]),1);
-          for (const d in trans[lastDigit]){
-            scores[d] += (trans[lastDigit][d]/maxT) * 20;
-          }
-        }
-
-        // 3. Overdue / mean reversion (20%)
-        const lastSeen = {};
-        for (let d=0; d<=9; d++) lastSeen[String(d)] = -1;
-        for (let i=0; i<posDigits.length; i++) lastSeen[posDigits[i]] = i;
-        const drawCount = posDigits.length;
-        const expectedGap = drawCount / 10;
-        for (const d in lastSeen){
-          const gap = drawCount - 1 - lastSeen[d];
-          const overdueRatio = gap / Math.max(expectedGap, 1);
-          scores[d] += Math.min(overdueRatio, 3) / 3 * 20;
-        }
-
-        // 4. Exponential recency weighting (20%)
-        const decay = 0.97;
-        const recency = {};
-        for (let d=0; d<=9; d++) recency[String(d)] = 0;
-        for (let i=posDigits.length-1; i>=Math.max(0,posDigits.length-200); i--){
-          const weight = Math.pow(decay, posDigits.length-1-i);
-          recency[posDigits[i]] += weight;
-        }
-        const maxR = Math.max(...Object.values(recency), 0.001);
-        for (const d in recency) scores[d] += (recency[d]/maxR) * 20;
-
-        // 5. Monte Carlo (15%) - 10000 simulated picks using weighted probability
-        const totalFreq = Object.values(freqCount).reduce((s,v)=>s+v,0);
-        const probs = [];
-        for (let d=0; d<=9; d++){
-          probs.push({d: String(d), p: (freqCount[String(d)]||0) / totalFreq});
-        }
-        // Build cumulative distribution
-        let cum = 0;
-        const cdf = probs.map(p => { cum += p.p; return {d: p.d, cum}; });
-        const mcCount = {};
-        for (let d=0; d<=9; d++) mcCount[String(d)] = 0;
-        // Seeded pseudo-random for reproducibility within a day
-        let seed = hashDate(gdToday()) + pos * 7919 + gameHash(game);
-        for (let sim=0; sim<10000; sim++){
-          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-          const r = (seed % 10000) / 10000;
-          for (const c of cdf){
-            if (r <= c.cum){ mcCount[c.d]++; break; }
-          }
-        }
-        const maxMC = Math.max(...Object.values(mcCount), 1);
-        for (const d in mcCount) scores[d] += (mcCount[d]/maxMC) * 15;
-
-        // Pick the top-scoring digit for this position
-        const ranked = Object.entries(scores).sort((a,b) => b[1]-a[1]);
-        posPredictions.push({
-          digit: ranked[0][0],
-          score: ranked[0][1],
-          top3: ranked.slice(0,3).map(r=>({d:r[0], s:r[1]}))
-        });
-      }
-
-      predictions[game] = {
-        type: 'positional',
-        picks: posPredictions,
-        totalDraws: draws.length,
-        maxScore: 100
-      };
-
-    } else {
-      // For pool games (play_way, cash_pop, lotto, super6): select top N from pool
-      const allNums = [];
-      for (const draw of draws){
-        for (const n of draw.numbers) allNums.push(Number(n));
-      }
-
-      const scores = {};
-      for (let n=lo; n<=hi; n++) scores[String(n)] = 0;
-
-      // 1. Frequency (25%)
-      const freqCount = {};
-      for (let n=lo; n<=hi; n++) freqCount[String(n)] = 0;
-      for (const n of allNums) freqCount[String(n)] = (freqCount[String(n)]||0) + 1;
-      const maxFreq = Math.max(...Object.values(freqCount), 1);
-      for (const n in freqCount) scores[n] += (freqCount[n]/maxFreq) * 25;
-
-      // 2. Markov chain (20%) - based on co-occurrence in sequential draws
-      const lastDraw = draws[draws.length-1].numbers.map(Number);
-      const cooccur = {};
-      for (let n=lo; n<=hi; n++) cooccur[String(n)] = 0;
-      for (let i=1; i<draws.length; i++){
-        const prev = new Set(draws[i-1].numbers.map(Number));
-        const curr = draws[i].numbers.map(Number);
-        for (const n of curr){
-          for (const p of lastDraw){
-            if (prev.has(p)) cooccur[String(n)] = (cooccur[String(n)]||0) + 1;
-          }
-        }
-      }
-      const maxCo = Math.max(...Object.values(cooccur), 1);
-      for (const n in cooccur) scores[n] += (cooccur[n]/maxCo) * 20;
-
-      // 3. Overdue (20%)
-      const lastSeen = {};
-      for (let n=lo; n<=hi; n++) lastSeen[String(n)] = -1;
-      for (let i=0; i<draws.length; i++){
-        for (const n of draws[i].numbers) lastSeen[String(Number(n))] = i;
-      }
-      const totalDraws = draws.length;
-      const expectedGap = totalDraws * numCount / (hi - lo + 1);
-      for (const n in lastSeen){
-        const gap = totalDraws - 1 - (lastSeen[n] >= 0 ? lastSeen[n] : 0);
-        const overdueRatio = gap / Math.max(expectedGap/totalDraws * totalDraws, 1);
-        scores[n] += Math.min(overdueRatio * 2, 1) * 20;
-      }
-
-      // 4. Exponential recency (20%)
-      const dcy = 0.97;
-      const recency = {};
-      for (let n=lo; n<=hi; n++) recency[String(n)] = 0;
-      for (let i=draws.length-1; i>=Math.max(0,draws.length-300); i--){
-        const w = Math.pow(dcy, draws.length-1-i);
-        for (const n of draws[i].numbers) recency[String(Number(n))] += w;
-      }
-      const maxRec = Math.max(...Object.values(recency), 0.001);
-      for (const n in recency) scores[n] += (recency[n]/maxRec) * 20;
-
-      // 5. Monte Carlo (15%)
-      const totalF = Object.values(freqCount).reduce((s,v)=>s+v,0);
-      const probs = [];
-      for (let n=lo; n<=hi; n++) probs.push({n: String(n), p: (freqCount[String(n)]||0)/totalF});
-      let cum2 = 0;
-      const cdf2 = probs.map(p => { cum2 += p.p; return {n:p.n, cum:cum2}; });
-      const mcCount2 = {};
-      for (let n=lo; n<=hi; n++) mcCount2[String(n)] = 0;
-      let seed2 = hashDate(gdToday()) + gameHash(game);
-      for (let sim=0; sim<10000; sim++){
-        seed2 = (seed2 * 1103515245 + 12345) & 0x7fffffff;
-        const rv = (seed2 % 10000) / 10000;
-        for (const c of cdf2){
-          if (rv <= c.cum){ mcCount2[c.n]++; break; }
-        }
-      }
-      const maxMC2 = Math.max(...Object.values(mcCount2), 1);
-      for (const n in mcCount2) scores[n] += (mcCount2[n]/maxMC2) * 15;
-
-      // Day-of-week seeded variation: add small perturbation based on target day
-      // so predictions differ per day
-      // (handled during rendering by adding day-based offset)
-
-      const ranked = Object.entries(scores).sort((a,b) => b[1]-a[1]);
-      predictions[game] = {
-        type: 'pool',
-        ranked: ranked,
-        numPick: numCount,
-        totalDraws: draws.length,
-        maxScore: 100
-      };
-    }
-  }
-
-  return predictions;
-}
-
-function hashDate(iso){
-  let h = 0;
-  for (let i=0; i<iso.length; i++) h = ((h << 5) - h + iso.charCodeAt(i)) | 0;
-  return Math.abs(h);
-}
-function gameHash(g){
-  let h = 0;
-  for (let i=0; i<g.length; i++) h = ((h << 5) - h + g.charCodeAt(i)) | 0;
-  return Math.abs(h);
-}
-
-/* Render predictions for a specific day of week (1=Mon...6=Sat) */
-function renderPredictions(predictions, dayOfWeek){
-  const container = document.getElementById('predContent');
-  if (!predictions || Object.keys(predictions).length === 0){
-    container.innerHTML = '<div class="empty">Insufficient data for predictions.</div>';
-    return;
-  }
-
-  const gameOrder = ['play_way','pick3','cash4','cash_pop','lotto','super6'];
-  let html = '';
-
-  for (const game of gameOrder){
-    const sched = GAME_SCHEDULE[game];
-    if (!sched.includes(dayOfWeek)) continue;
-
-    const pred = predictions[game];
-    if (!pred) continue;
-
-    const cls = GAME[game].cls;
-    const dayOffset = dayOfWeek * 31 + gameHash(game);
-
-    if (pred.type === 'positional'){
-      // Digit game: show predicted digit per position
-      let balls = '';
-      let totalConf = 0;
-      for (let i=0; i<pred.picks.length; i++){
-        const pick = pred.picks[i];
-        // Apply day variation: rotate through top-3 based on day
-        const idx = (dayOffset + i) % 3;
-        const chosen = pick.top3[Math.min(idx, pick.top3.length-1)];
-        const conf = Math.round(chosen.s);
-        totalConf += conf;
-        const delay = i * 0.1;
-        balls += `<span class="pred-ball ${cls}" style="animation-delay:${delay}s">${chosen.d}</span>`;
-      }
-      const avgConf = Math.round(totalConf / pred.picks.length);
-      const confColor = avgConf > 70 ? '#2fae5f' : avgConf > 50 ? '#e08b2a' : '#d33b46';
-      html += `<div class="pred-game-row">
-        <div class="pred-game-name">${esc(GAME[game].name)}</div>
-        <div class="pred-numbers">${balls}
-          <span class="pred-conf">
-            <span class="conf-bar"><span class="conf-fill" style="width:${avgConf}%;background:${confColor}"></span></span>
-            ${avgConf}% model confidence
-          </span>
-        </div>
-      </div>`;
-
-    } else {
-      // Pool game: pick top N, with day-based rotation
-      const ranked = pred.ranked;
-      const numPick = pred.numPick;
-      // Shift the selection window by day offset
-      const shift = (dayOffset % Math.max(1, ranked.length - numPick));
-      const selected = [];
-      for (let i=0; i<numPick && i+shift < ranked.length; i++){
-        selected.push(ranked[i + (shift % Math.max(1, Math.floor(ranked.length/3)))]);
-      }
-      // If we don't have enough, fill from the top
-      while (selected.length < numPick && selected.length < ranked.length){
-        const next = ranked[selected.length];
-        if (!selected.find(s=>s[0]===next[0])) selected.push(next);
-        else break;
-      }
-      // Sort numerically for display
-      selected.sort((a,b) => Number(a[0]) - Number(b[0]));
-
-      let balls = '';
-      let totalConf = 0;
-      selected.forEach((s, i) => {
-        const delay = i * 0.1;
-        const label = (game==='pick3'||game==='cash4') ? s[0] : String(Number(s[0]));
-        balls += `<span class="pred-ball ${cls}" style="animation-delay:${delay}s">${label}</span>`;
-        totalConf += Math.round(s[1]);
-      });
-      const avgConf = selected.length ? Math.round(totalConf / selected.length) : 0;
-      const confColor = avgConf > 70 ? '#2fae5f' : avgConf > 50 ? '#e08b2a' : '#d33b46';
-      html += `<div class="pred-game-row">
-        <div class="pred-game-name">${esc(GAME[game].name)}</div>
-        <div class="pred-numbers">${balls}
-          <span class="pred-conf">
-            <span class="conf-bar"><span class="conf-fill" style="width:${avgConf}%;background:${confColor}"></span></span>
-            ${avgConf}% model confidence
-          </span>
-        </div>
-      </div>`;
-    }
-  }
-
-  if (!html) html = '<div class="empty">No games are drawn on this day.</div>';
-  container.innerHTML = html;
-}
-
-let PREDICTIONS = null;
-let activePredDay = null;
-
-async function loadPredictions(){
-  try{
-    const rows = await archive();
-    PREDICTIONS = buildPredictionEngine(rows);
-
-    // Find the first and last dates
-    if (rows.length){
-      const first = rows[0][0];
-      const last = rows[rows.length-1][0];
-      document.getElementById('predRange').textContent = `Models trained on ${rows.length.toLocaleString()} draws (${first} to ${last})`;
-    }
-
-    // Build day tabs (Mon-Sat)
-    const tabContainer = document.getElementById('predDayTabs');
-    let tabHtml = '';
-    for (let dow=1; dow<=6; dow++){
-      tabHtml += `<button data-dow="${dow}">${DOW_NAMES[dow]}</button>`;
-    }
-    tabContainer.innerHTML = tabHtml;
-
-    // Default to current/next draw day
-    const today = new Date(gdToday()+'T00:00:00Z');
-    let targetDow = today.getUTCDay();
-    if (targetDow === 0) targetDow = 1; // Sunday -> show Monday
-    activePredDay = targetDow;
-
-    tabContainer.querySelectorAll('button').forEach(btn => {
-      btn.onclick = () => {
-        tabContainer.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
-        btn.classList.add('active');
-        activePredDay = Number(btn.dataset.dow);
-        renderPredictions(PREDICTIONS, activePredDay);
-      };
-      if (Number(btn.dataset.dow) === activePredDay) btn.classList.add('active');
-    });
-
-    renderPredictions(PREDICTIONS, activePredDay);
-
-  } catch(e){
-    console.error('Prediction engine error:', e);
-    document.getElementById('predContent').innerHTML =
-      '<div class="empty">Prediction engine could not load. Data may be temporarily unavailable.</div>';
-  }
-}
-
-
-/* ------------------------------------------------------------- downloads */
-let ARCHIVE = null;
-async function archive(){
-  if (ARCHIVE) return ARCHIVE;
-  ARCHIVE = await (await fetch('data/nla-results-all.json')).json();
-  return ARCHIVE;
-}
-const HEADER = ['draw_date','draw_time','game','game_name','draw_period','draw_number',
-                'winning_numbers','play_way_symbol','free_ticket_letter','multiplier','jackpot'];
-document.getElementById('dlBtn').onclick = async () => {
-  const btn = document.getElementById('dlBtn');
-  const g = document.getElementById('dlGame').value;
-  const from = document.getElementById('dlFrom').value;
-  const to = document.getElementById('dlTo').value;
-  const fmt = document.getElementById('dlFmt').value;
-
-  const qs = new URLSearchParams({format: fmt});
-  if (g) qs.set('game', g);
-  if (from) qs.set('from', from);
-  if (to) qs.set('to', to);
-
-  btn.disabled = true; btn.textContent = 'Preparing...';
-  document.getElementById('dlCount').textContent = '';
-  try{
-    const res = await fetch(`/api/archive?${qs}`);
-    if (!res.ok) throw new Error('endpoint unavailable');
-    const blob = await res.blob();
-    const n = res.headers.get('x-row-count');
-    if (n) document.getElementById('dlCount').textContent =
-      `${Number(n).toLocaleString()} draws matched your filter.`;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `nla-results.${fmt}`;
-    a.click();
-    setTimeout(()=>URL.revokeObjectURL(url), 4000);
-  } catch(e){
-    console.warn('Live download unavailable, using bundled archive.', e);
-    await downloadFromBundle(g, from, to, fmt);
-  } finally { btn.disabled=false; btn.textContent='Download'; }
-};
-
-async function downloadFromBundle(g, from, to, fmt){
-  const rows = await archive();
-  const out = rows.filter(r =>
-    (!g || r[2]===g) && (!from || r[0]>=from) && (!to || r[0]<=to));
-  document.getElementById('dlCount').textContent =
-    `${out.length.toLocaleString()} draws matched your filter (from the bundled archive).`;
-  let blob, name;
-  if (fmt==='json'){
-    const objs = out.map(r=>Object.fromEntries(HEADER.map((h,i)=>[h,r[i]])));
-    blob = new Blob([JSON.stringify(objs,null,2)],{type:'application/json'});
-    name='nla-results.json';
-  } else {
-    const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
-    const csv = [HEADER.map(q).join(',')].concat(out.map(r=>r.map(q).join(','))).join('\r\n');
-    blob = new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
-    name='nla-results.csv';
-  }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href=url; a.download=name; a.click();
-  setTimeout(()=>URL.revokeObjectURL(url), 4000);
-}
-
-/* year links */
-(function(){
-  const years=[]; for(let y=2018;y<=new Date().getUTCFullYear();y++) years.push(y);
-  document.getElementById('yearLinks').innerHTML =
-    years.map(y=>`<a href="/api/archive?format=csv&from=${y}-01-01&to=${y}-12-31">${y}</a>`).join('')
-    + `<a href="/api/archive?format=csv" style="background:var(--navy);color:#fff;border-color:var(--navy)">All years</a>`;
-})();
-
-/* ------------------------------------------------------------------ boot */
-updateNav();
-loadDay(current);
-loadFreq();
-loadPositionFreq();
-loadPredictions();
-</script>
+<nav class="tabbar" aria-label="App">
+  <a href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
+  <a href="#/results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="16" r="3"/></svg>Results</a>
+  <a href="#/predict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg>Predict</a>
+  <a href="#/stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</a>
+  <a href="#/account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/js/vendor/supabase.js"></script>
+<script type="module" src="/js/app.js"></script>
 </body>
 </html>

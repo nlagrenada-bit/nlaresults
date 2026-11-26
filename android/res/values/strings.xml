@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lottery Insights</string>
+    <!-- The live website the app shows. Change if the site moves to a new address. -->
+    <string name="site_url">https://nlaresults.netlify.app</string>
+    <!-- Read-only results database (same values as js/config.js "results"). -->
+    <string name="results_url">https://wynigmiquitkuujgviqg.supabase.co</string>
+    <string name="results_key">sb_publishable_jzLBo2aJLtJ2jx4uAM4dVQ_qDmLlCZd</string>
+    <string name="channel_name">Lottery results</string>
+    <string name="channel_desc">An alert when a new result is posted for the games you chose</string>
+</resources>
