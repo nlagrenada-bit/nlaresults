@@ -364,14 +364,78 @@ export function predictWeek(rows, fromDate = gdToday(), days = 6) {
 
 /* --------------------------------------------------------- scoring/backtest */
 
-/** How a prediction did against an actual result. */
+/**
+ * Count distinct permutations of a digit array.
+ * For Pick 3: all different = 6-Way, one pair = 3-Way, all same = 1-Way.
+ * For Cash 4: 24/12/6/4/1-Way depending on digit repetition.
+ */
+export function mixWays(nums) {
+  const freq = new Map();
+  for (const n of nums) freq.set(n, (freq.get(n) || 0) + 1);
+  let denom = 1;
+  for (const c of freq.values()) for (let i = 2; i <= c; i++) denom *= i;
+  let numer = 1;
+  for (let i = 2; i <= nums.length; i++) numer *= i;
+  return numer / denom;
+}
+
+/**
+ * Count consecutive leading position matches (for Front Pair / First 3).
+ * Returns how many digits from position 0 onward match in exact order.
+ */
+export function frontHits(predicted, actual) {
+  let n = 0;
+  for (let i = 0; i < predicted.length; i++) {
+    if (predicted[i] === actual[i]) n++; else break;
+  }
+  return n;
+}
+
+/**
+ * Count consecutive trailing position matches (for Back Pair / Last 3).
+ * Returns how many digits from the last position backward match in exact order.
+ */
+export function backHits(predicted, actual) {
+  let n = 0;
+  for (let i = predicted.length - 1; i >= 0; i--) {
+    if (predicted[i] === actual[i]) n++; else break;
+  }
+  return n;
+}
+
+/**
+ * How a prediction did against an actual result.
+ * Returns hits, exact, box, plus for positional multi-digit games:
+ *   mixMatch  - same digits any order (box match)
+ *   mixWays   - number of distinct permutations of the drawn numbers
+ *   front     - consecutive leading position matches
+ *   back      - consecutive trailing position matches
+ *   frontPair - true if first 2 digits match in order (Pick 3 / Cash 4)
+ *   backPair  - true if last 2 digits match in order (Pick 3 / Cash 4)
+ *   first3    - true if first 3 digits match in order (Cash 4 only)
+ *   last3     - true if last 3 digits match in order (Cash 4 only)
+ */
 export function scorePrediction(game, predicted, actual) {
   const G = GAMES[game];
   if (G.kind === 'positional') {
     const positional = predicted.reduce((n, v, i) => n + (v === actual[i] ? 1 : 0), 0);
     const exact = positional === G.pick;
     const box = G.pick > 1 && [...predicted].sort().join() === [...actual].sort().join();
-    return { hits: positional, exact, box };
+    const result = { hits: positional, exact, box };
+
+    if (G.pick > 1) {
+      result.mixMatch = box;
+      result.mixWays = mixWays(actual);
+      result.front = frontHits(predicted, actual);
+      result.back = backHits(predicted, actual);
+      result.frontPair = result.front >= 2;
+      result.backPair = result.back >= 2;
+      if (G.pick === 4) {
+        result.first3 = predicted[0] === actual[0] && predicted[1] === actual[1] && predicted[2] === actual[2];
+        result.last3 = predicted[1] === actual[1] && predicted[2] === actual[2] && predicted[3] === actual[3];
+      }
+    }
+    return result;
   }
   const set = new Set(actual);
   const hits = predicted.filter(n => set.has(n)).length;

@@ -334,6 +334,7 @@ end $$;
 create or replace function public.admin_prediction_report(p_days int default 90)
 returns table (game text, scored bigint, avg_hits numeric, exact_wins bigint, last_scored date)
 language plpgsql stable security definer set search_path = public as $$
+#variable_conflict use_column
 begin
   if not public.is_admin() then raise exception 'not authorised'; end if;
   return query

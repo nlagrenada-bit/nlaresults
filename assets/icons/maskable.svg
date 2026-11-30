@@ -1,12 +1,144 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="s" cx=".34" cy=".28" r=".62"><stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0A4A63"/>
+      <stop offset="1" stop-color="#062F40"/>
+    </linearGradient>
+    <linearGradient id="shieldStroke" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B2A4A"/>
+      <stop offset="1" stop-color="#0F1D36"/>
+    </linearGradient>
+    <linearGradient id="redBorder" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E02030"/>
+      <stop offset="1" stop-color="#C41020"/>
+    </linearGradient>
+    <linearGradient id="goldCenter" x1=".5" y1="0" x2=".5" y2="1">
+      <stop offset="0" stop-color="#FFE44D"/>
+      <stop offset=".5" stop-color="#FCD116"/>
+      <stop offset="1" stop-color="#E8B800"/>
+    </linearGradient>
+    <linearGradient id="greenFlag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#009E49"/>
+      <stop offset="1" stop-color="#007A3E"/>
+    </linearGradient>
+    <radialGradient id="fruitSkin" cx=".38" cy=".32" r=".68">
+      <stop offset="0" stop-color="#FFCC33"/>
+      <stop offset=".4" stop-color="#F0B020"/>
+      <stop offset="1" stop-color="#C08008"/>
+    </radialGradient>
+    <radialGradient id="fleshInner" cx=".42" cy=".38" r=".6">
+      <stop offset="0" stop-color="#FFF5D8"/>
+      <stop offset="1" stop-color="#D8C898"/>
+    </radialGradient>
+    <radialGradient id="maceRed" cx=".45" cy=".38" r=".55">
+      <stop offset="0" stop-color="#D03050"/>
+      <stop offset="1" stop-color="#8B0A20"/>
+    </radialGradient>
+    <radialGradient id="seedDark" cx=".4" cy=".35" r=".6">
+      <stop offset="0" stop-color="#6B4226"/>
+      <stop offset="1" stop-color="#3A2010"/>
+    </radialGradient>
+    <linearGradient id="leafA" x1="0" y1="0" x2=".7" y2="1">
+      <stop offset="0" stop-color="#4DB85A"/>
+      <stop offset="1" stop-color="#1D8030"/>
+    </linearGradient>
+    <radialGradient id="ballGreen" cx=".35" cy=".28" r=".7">
+      <stop offset="0" stop-color="#30B858"/>
+      <stop offset="1" stop-color="#0D6828"/>
+    </radialGradient>
+    <radialGradient id="ballYellow" cx=".35" cy=".28" r=".7">
+      <stop offset="0" stop-color="#FFE44D"/>
+      <stop offset="1" stop-color="#C8A000"/>
+    </radialGradient>
+    <radialGradient id="ballRed" cx=".35" cy=".28" r=".7">
+      <stop offset="0" stop-color="#D84050"/>
+      <stop offset="1" stop-color="#8B1020"/>
+    </radialGradient>
+    <radialGradient id="ballShine" cx=".3" cy=".22" r=".42">
+      <stop offset="0" stop-color="#fff" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="starRays" cx=".5" cy=".35" r=".5">
+      <stop offset="0" stop-color="#fff" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#FFE44D" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="dSh" x="-10%" y="-5%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0A1020" flood-opacity=".3"/>
+    </filter>
+    <filter id="bSh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".35"/>
+    </filter>
   </defs>
-  <rect width="512" height="512" fill="#062F40"/>
-  <g transform="translate(256 256) scale(.72) translate(-256 -256)">
-    <circle cx="160" cy="290" r="92" fill="#CE1126"/><circle cx="160" cy="290" r="92" fill="url(#s)"/>
-    <circle cx="352" cy="290" r="92" fill="#007A5E"/><circle cx="352" cy="290" r="92" fill="url(#s)"/>
-    <circle cx="256" cy="205" r="102" fill="#FCD116"/><circle cx="256" cy="205" r="102" fill="url(#s)"/>
-    <text x="256" y="240" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="104" fill="#062F40">7</text>
+
+  <!-- Full bleed background -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- Safe zone scaling (80% centered) -->
+  <g transform="translate(256,248) scale(0.68)">
+    <!-- Shield -->
+    <path d="M0-228 L184-118 L184 92 L0 256 L-184 92 L-184-118 Z" fill="url(#shieldStroke)"/>
+    <path d="M0-214 L172-110 L172 86 L0 242 L-172 86 L-172-110 Z" fill="url(#redBorder)"/>
+    <path d="M0-200 L160-102 L160 80 L0 228 L-160 80 L-160-102 Z" fill="url(#shieldStroke)"/>
+
+    <clipPath id="ic">
+      <path d="M0-192 L154-98 L154 76 L0 220 L-154 76 L-154-98 Z"/>
+    </clipPath>
+    <g clip-path="url(#ic)">
+      <rect x="-170" y="-200" width="340" height="430" fill="url(#goldCenter)"/>
+      <path d="M-154-98 L0 62 L-154 76 Z" fill="url(#greenFlag)"/>
+      <path d="M154-98 L0 62 L154 76 Z" fill="url(#greenFlag)"/>
+      <path d="M-154 76 L0 62 L154 76 L0 220 Z" fill="url(#greenFlag)"/>
+      <circle cx="0" cy="-18" r="100" fill="url(#starRays)"/>
+
+      <!-- Leaf -->
+      <path d="M39-73 C58-90 72-100 85-106 C72-92 66-78 58-65 C52-56 44-58 39-73Z" fill="url(#leafA)"/>
+      <!-- Stem -->
+      <path d="M-21-55 C-19-68-15-78-12-88 C-8-78-6-68-6-55" fill="#5A7A3A" stroke="#4A6830" stroke-width="1"/>
+      <!-- Whole nutmeg -->
+      <g filter="url(#dSh)">
+        <ellipse cx="-36" cy="20" rx="52" ry="60" fill="url(#fruitSkin)"/>
+        <ellipse cx="-48" cy="2" rx="25" ry="33" fill="#fff" opacity=".18"/>
+      </g>
+      <!-- Halved nutmeg -->
+      <g filter="url(#dSh)">
+        <ellipse cx="54" cy="24" rx="48" ry="52" fill="url(#fruitSkin)"/>
+        <ellipse cx="54" cy="24" rx="38" ry="40" fill="url(#fleshInner)"/>
+        <ellipse cx="54" cy="24" rx="28" ry="30" fill="url(#maceRed)"/>
+        <path d="M54-4 C48 8 44 14 46 24 S50 40 54 52" fill="none" stroke="#8B0A20" stroke-width="2.5" opacity=".55"/>
+        <path d="M54-4 C60 8 64 14 62 24 S58 40 54 52" fill="none" stroke="#8B0A20" stroke-width="2.5" opacity=".55"/>
+        <path d="M28 20 C38 14 46 18 54 16 S62 14 80 20" fill="none" stroke="#8B0A20" stroke-width="2" opacity=".45"/>
+        <ellipse cx="54" cy="24" rx="15" ry="17" fill="url(#seedDark)"/>
+      </g>
+    </g>
+
+    <!-- Gold stars on border -->
+    <g fill="#FFD700">
+      <path d="M0-180 l5.5-12 5.5 12 13 1.5-10 8.5 3 12.5-11.5-7-11.5 7 3-12.5-10-8.5z" transform="scale(.45)"/>
+      <path d="M0 0 l3-7 3 7 7 .8-5 4.5 1.5 7-6.5-4-6.5 4 1.5-7-5-4.5z" transform="translate(-126,-101)scale(.55)"/>
+      <path d="M0 0 l3-7 3 7 7 .8-5 4.5 1.5 7-6.5-4-6.5 4 1.5-7-5-4.5z" transform="translate(126,-101)scale(.55)"/>
+    </g>
+
+    <!-- Lottery balls -->
+    <g filter="url(#bSh)">
+      <circle cx="-82" cy="155" r="42" fill="url(#ballGreen)"/>
+      <circle cx="-82" cy="155" r="42" fill="url(#ballShine)"/>
+      <circle cx="-82" cy="155" r="42" fill="none" stroke="#1B2A4A" stroke-width="3"/>
+      <ellipse cx="-82" cy="157" rx="25" ry="23" fill="#fff" opacity=".92"/>
+      <text x="-82" y="168" text-anchor="middle" font-family="Impact,sans-serif" font-weight="900" font-size="37" fill="#1B2A4A">4</text>
+    </g>
+    <g filter="url(#bSh)">
+      <circle cx="6" cy="168" r="46" fill="url(#ballYellow)"/>
+      <circle cx="6" cy="168" r="46" fill="url(#ballShine)"/>
+      <circle cx="6" cy="168" r="46" fill="none" stroke="#1B2A4A" stroke-width="3"/>
+      <ellipse cx="6" cy="170" rx="28" ry="25" fill="#fff" opacity=".92"/>
+      <text x="6" y="182" text-anchor="middle" font-family="Impact,sans-serif" font-weight="900" font-size="40" fill="#1B2A4A">7</text>
+    </g>
+    <g filter="url(#bSh)">
+      <circle cx="94" cy="152" r="42" fill="url(#ballRed)"/>
+      <circle cx="94" cy="152" r="42" fill="url(#ballShine)"/>
+      <circle cx="94" cy="152" r="42" fill="none" stroke="#1B2A4A" stroke-width="3"/>
+      <ellipse cx="94" cy="154" rx="25" ry="23" fill="#fff" opacity=".92"/>
+      <text x="94" y="165" text-anchor="middle" font-family="Impact,sans-serif" font-weight="900" font-size="37" fill="#1B2A4A">3</text>
+    </g>
   </g>
 </svg>

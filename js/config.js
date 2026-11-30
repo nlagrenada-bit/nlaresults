@@ -27,5 +27,5 @@ window.SIL_CONFIG = {
   vapidPublicKey: 'BPh6cTQoZyCcI49aytRvYct28WJ6IA-C6CKkbAap8E1eG9DEV2cj9agPgg3yXN-YgHvOpWuFohWbLDorbZa6NV4',
 
   // 4) Android app download offered to Android visitors.
-  androidApk: '/app/lottery-insights.apk',
+  androidApk: '/app/spicy-numbers.apk',
 };

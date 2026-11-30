@@ -142,8 +142,8 @@ function renderLatest(animate = true) {
   const nums = String(r.numbers).split(',');
   const extras = [];
   if (r.game === 'play_way') extras.push(`<span class="chip">${esc(symbolFor(nums[0]))}</span>`);
-  if (r.multiplier) extras.push(`<span class="chip">Multi-X ${esc(r.multiplier)}</span>`);
-  if (r.free_ticket_letter) extras.push(`<span class="chip">Free ticket letter ${esc(r.free_ticket_letter)}</span>`);
+  if (r.multiplier) extras.push(`<span class="chip gold">Multi-X ${esc(r.multiplier)}</span>`);
+  if (r.free_ticket_letter) extras.push(`<span class="chip"><span class="ball xs g-letter">${esc(r.free_ticket_letter)}</span> Free Ticket</span>`);
   if (r.payout != null) extras.push(`<span class="chip">Paid out ${esc(money(r.payout))}</span>`);
   const when = r.draw_date === today() ? 'Today' : shortDay(r.draw_date).day + ' ' + shortDay(r.draw_date).date;
   $('#latestBody').innerHTML = `
@@ -196,11 +196,27 @@ function slotRow(s, { nextAt: nx, compact = false } = {}) {
   if (actual) {
     const r = pred ? E.scorePrediction(s.game, pred.numbers, actual.nums) : null;
     const hitSet = pred ? (G.kind === 'positional' ? null : new Set(pred.numbers)) : null;
+    // Gold ring on predicted balls that match, green ring on drawn balls that match
     const hitCls = (n, i) => !pred ? '' : (G.kind === 'positional' ? (pred.numbers[i] === n ? 'hit' : '') : (hitSet.has(n) ? 'hit' : ''));
+    const predHitCls = (n, i) => !r ? '' : (G.kind === 'positional' ? (pred.numbers[i] === actual.nums[i] ? 'hit-gold' : '') : (new Set(actual.nums).has(n) ? 'hit-gold' : ''));
+    let betBadges = '';
+    if (r && G.pick > 1 && G.kind === 'positional' && !compact) {
+      const badges = [];
+      if (r.exact) badges.push('<span class="badge ok">In-Line</span>');
+      if (r.mixMatch && !r.exact) badges.push(`<span class="badge ok">${r.mixWays}-Way Mix</span>`);
+      if (r.exact && r.mixMatch) badges.push(`<span class="badge ok">Back Up</span>`);
+      if (r.frontPair) badges.push('<span class="badge ok">Front Pair</span>');
+      if (r.backPair) badges.push('<span class="badge ok">Back Pair</span>');
+      if (G.pick === 4 && r.first3) badges.push('<span class="badge ok">First 3</span>');
+      if (G.pick === 4 && r.last3) badges.push('<span class="badge ok">Last 3</span>');
+      if (!badges.length && r.hits > 0) badges.push(`<span class="badge miss">${r.hits} position${r.hits > 1 ? 's' : ''}</span>`);
+      if (badges.length) betBadges = `<div class="bet-badges">${badges.join('')}</div>`;
+    }
     middle = `<div class="vs"><div class="row"><span class="lab">Drawn</span><span class="balls">${balls(s.game, actual.nums, 'sm', hitCls)}</span></div>
-      ${pred && !compact ? `<div class="row"><span class="lab">Predicted</span><span class="balls">${balls(s.game, pred.numbers, 'xs')}</span></div>` : ''}</div>`;
+      ${pred && !compact ? `<div class="row"><span class="lab">Predicted</span><span class="balls">${balls(s.game, pred.numbers, 'xs', predHitCls)}</span></div>${betBadges}` : ''}</div>`;
     if (!r) right = '<span class="chip">Drawn</span>';
-    else if (r.exact) right = '<span class="chip ok">Prediction matched</span>';
+    else if (r.exact) right = '<span class="chip ok">Exact match</span>';
+    else if (r.box) right = `<span class="chip gold">${r.mixWays}-Way Mix</span>`;
     else if (G.pick === 1) right = '<span>No match</span>';
     else right = `<span>${r.hits} of ${G.pick} ${G.kind === 'positional' ? 'positions' : 'numbers'} matched</span>`;
   } else if (pred) {
@@ -338,22 +354,32 @@ function renderDay(rows, date) {
 }
 function drawRow(r, isToday) {
   const nums = String(r.numbers).split(',').map(n => r.game === 'pick3' || r.game === 'cash4' ? n : Number(n));
-  const extras = [];
+  const inlineExtras = [];
+  const belowExtras = [];
   if (r.game === 'play_way') {
     const n = String(nums[0]).padStart(2, '0');
-    extras.push(`<span class="sym"><img src="/assets/playway/${n}.png" alt="" onerror="this.remove()">${esc(symbolFor(nums[0]))}</span>`);
+    inlineExtras.push(`<span class="sym"><img src="/assets/playway/${n}.png" alt="" onerror="this.remove()">${esc(symbolFor(nums[0]))}</span>`);
   }
+  // Multi-X and Free Ticket go on a separate line, with animation
   if (r.multiplier) {
     const f = String(r.multiplier).toUpperCase();
-    extras.push(`<span class="mx">Multi-X <img src="/assets/balls/multix-${esc(f)}.png" alt="${esc(f)}" onerror="this.outerHTML='<span class=badge>${esc(f)}</span>'"></span>`);
+    belowExtras.push(`<span class="mx drop"><img class="ball sm" src="/assets/balls/multix-${esc(f)}.png" alt="Multi-X ${esc(f)}" onerror="this.outerHTML='<span class=\\'ball sm g-letter\\'>${esc(f)}</span>'">&nbsp;Multi-X ${esc(f)}</span>`);
   }
-  if (r.free_ticket_letter) extras.push(`<span class="ball sm g-letter" title="Free ticket letter">${esc(r.free_ticket_letter)}</span>`);
+  if (r.free_ticket_letter) {
+    belowExtras.push(`<span class="ftl drop"><span class="ball sm g-letter">${esc(r.free_ticket_letter)}</span> Free Ticket Letter</span>`);
+  }
+  // Show mix ways for drawn numbers on positional multi-digit games
+  if ((r.game === 'pick3' || r.game === 'cash4') && nums.length > 1) {
+    const ways = E.mixWays(nums.map(Number));
+    if (ways > 1) inlineExtras.push(`<span class="mix-label">${ways}-Way</span>`);
+  }
   let right = '';
   if (isToday && r.payout != null) right = `<div class="money"><b>${esc(money(r.payout))}</b><span>Paid out today</span></div>`;
   else if (r.jackpot != null) right = `<div class="money"><b style="color:var(--harbour-deep)">${esc(money(r.jackpot))}</b><span>Jackpot</span></div>`;
   return `<div class="draw">
     <div class="when"><b>${esc(periodLabel(r.game, r.period || ''))}</b><span>${esc(periodTime(r.period || ''))}</span></div>
-    <div class="balls">${balls(r.game, nums)}${extras.join('')}</div>${right}</div>`;
+    <div class="draw-nums"><div class="balls drop">${balls(r.game, nums)}${inlineExtras.join('')}</div>
+      ${belowExtras.length ? `<div class="draw-extras">${belowExtras.join('')}</div>` : ''}</div>${right}</div>`;
 }
 $('#prevDay').onclick = () => setResultsDate(shiftDate(resultsDate, -1));
 $('#nextDay').onclick = () => setResultsDate(shiftDate(resultsDate, 1));
@@ -489,38 +515,81 @@ function parseNums(game, text) {
   return nums;
 }
 $('#checkForm').onsubmit = (e) => { e.preventDefault(); runCheck(); };
-function runCheck() {
+async function runCheck() {
   const game = $('#ckGame').value, G = GAMES[game];
   const nums = parseNums(game, $('#ckNums').value);
   const out = $('#checkOut');
   if (!nums) { out.innerHTML = `<p class="msg err">Those numbers do not fit ${esc(G.name)}. ${esc(HINT[game])}</p>`; return; }
   if (!ROWS) { out.innerHTML = '<p class="note">Still loading past draws. Try again in a moment.</p>'; return; }
-  track('check_numbers', { game });
+
+  const source = $('#ckSource').value;      // results | predictions | both
+  const periodFilter = $('#ckPeriod').value; // '' | morning | midday | afternoon | evening | night
+  track('check_numbers', { game, source, period: periodFilter || 'all' });
+
   const cutoff = shiftDate(today(), -Number($('#ckRange').value));
-  const hist = ROWS.filter(d => d.game === game && d.date >= cutoff);
-  const sorted = [...nums].sort((a, b) => a - b).join();
   const matches = [];
-  let near = 0;
-  for (const d of hist) {
+  let near = 0, checkedCount = 0;
+
+  // Helper: score a set of drawn/predicted nums against the player's nums
+  function scoreMatch(drawNums, label, dateStr, period) {
     if (G.kind === 'positional') {
-      const straight = d.nums.every((n, i) => n === nums[i]);
-      const box = G.pick > 1 && !straight && [...d.nums].sort((a, b) => a - b).join() === sorted;
-      if (straight || box) matches.push({ d, label: straight ? 'Exact match' : 'Same digits, any order', hit: (n, i) => straight || nums.includes(n) ? 'hit' : '' });
-      else if (G.pick > 1 && d.nums.filter((n, i) => n === nums[i]).length >= G.pick - 1) near++;
+      const r = E.scorePrediction(game, nums, drawNums);
+      const straight = r.exact;
+      const box = r.box || r.mixMatch;
+      const wins = [];
+      if (straight) wins.push('In-Line');
+      if (box && !straight) wins.push(`${r.mixWays}-Way Mix`);
+      if (straight && box) wins.push('Back Up');
+      if (G.pick >= 3 && r.frontPair) wins.push('Front Pair');
+      if (G.pick >= 3 && r.backPair) wins.push('Back Pair');
+      if (G.pick === 4 && r.first3) wins.push('First 3');
+      if (G.pick === 4 && r.last3) wins.push('Last 3');
+      if (wins.length) {
+        matches.push({ nums: drawNums, label: wins.join(', '), tag: label, dateStr, period, hit: (n, i) => straight || nums.includes(n) ? 'hit' : '', priority: straight ? 10 : box ? 8 : 5 });
+      } else if (G.pick > 1 && r.hits >= G.pick - 1) {
+        near++;
+      }
     } else {
-      const set = new Set(nums), k = d.nums.filter(n => set.has(n)).length;
-      if (k >= 2) matches.push({ d, label: `${k} of ${G.pick} matched`, k, hit: (n) => set.has(n) ? 'hit' : '' });
+      const set = new Set(nums), k = drawNums.filter(n => set.has(n)).length;
+      if (k >= 2) matches.push({ nums: drawNums, label: `${k} of ${G.pick} matched`, tag: label, dateStr, period, k, priority: k, hit: (n) => set.has(n) ? 'hit' : '' });
     }
   }
-  matches.sort((a, b) => (b.k || 0) - (a.k || 0) || b.d.date.localeCompare(a.d.date));
+
+  // Check against past results
+  if (source === 'results' || source === 'both') {
+    const hist = ROWS.filter(d => d.game === game && d.date >= cutoff && (!periodFilter || d.period === periodFilter));
+    checkedCount += hist.length;
+    for (const d of hist) scoreMatch(d.nums, 'Result', d.date, d.period);
+  }
+
+  // Check against stored predictions
+  if ((source === 'predictions' || source === 'both') && appDb) {
+    out.innerHTML = '<p class="note">Checking predictions...</p>';
+    try {
+      let q = appDb.from('predictions').select('draw_date,game,period,numbers').eq('game', game).gte('draw_date', cutoff);
+      if (periodFilter) q = q.eq('period', periodFilter);
+      const { data } = await q.order('draw_date', { ascending: false }).limit(500);
+      if (data) {
+        checkedCount += data.length;
+        for (const p of data) {
+          const pNums = p.numbers.split(',').map(Number);
+          scoreMatch(pNums, 'Prediction', p.draw_date, p.period);
+        }
+      }
+    } catch {}
+  }
+
+  matches.sort((a, b) => (b.priority || 0) - (a.priority || 0) || b.dateStr.localeCompare(a.dateStr) * -1);
   const span = $('#ckRange').selectedOptions[0].textContent.toLowerCase();
+  const srcLabel = source === 'both' ? 'results and predictions' : source;
+  const perLabel = periodFilter ? `, ${periodFilter} draws` : '';
   out.innerHTML = `
-    <p><b>${matches.length ? `${matches.length} matching draw${matches.length > 1 ? 's' : ''}` : 'No matches'}</b> for
-      <span class="balls" style="display:inline-flex;vertical-align:middle">${balls(game, nums, 'xs')}</span> in ${esc(G.name)}, ${esc(span)} (${hist.length.toLocaleString()} draws).
-      ${near ? `${near} more draw${near > 1 ? 's' : ''} missed by one digit.` : ''}</p>
-    ${matches.slice(0, 60).map(m => `<div class="match"><span class="when"><b>${esc(m.label)}</b><br>${esc(longDate(m.d.date))}, ${esc(periodLabel(game, m.d.period))}</span>
-      <span class="balls">${balls(game, m.d.nums, 'sm', m.hit)}</span></div>`).join('')}
-    <p class="note">Always confirm a win with an authorised lottery agent before relying on it.</p>
+    <p><b>${matches.length ? `${matches.length} match${matches.length > 1 ? 'es' : ''}` : 'No matches'}</b> for
+      <span class="balls" style="display:inline-flex;vertical-align:middle">${balls(game, nums, 'xs')}</span> in ${esc(G.name)}, ${esc(span)}${esc(perLabel)} (${checkedCount.toLocaleString()} ${esc(srcLabel)} checked).
+      ${near ? `${near} more missed by one digit.` : ''}</p>
+    ${matches.slice(0, 80).map(m => `<div class="match"><span class="when"><b>${esc(m.label)}</b><br><span class="chip ${m.tag === 'Prediction' ? 'gold' : ''} xs">${esc(m.tag)}</span> ${esc(longDate(m.dateStr))}, ${esc(periodLabel(game, m.period))}</span>
+      <span class="balls">${balls(game, m.nums, 'sm', m.hit)}</span></div>`).join('')}
+    <p class="note">${source === 'predictions' ? 'Predictions are statistical estimates and do not guarantee a win.' : 'Always confirm a win with an authorised lottery agent before relying on it.'}</p>
     <button class="btn plain sm" type="button" id="saveNums">Save these numbers</button>`;
   $('#saveNums').onclick = () => saveNumbers(game, nums.join(' '));
 }
@@ -578,7 +647,7 @@ onAuth((user, profile) => {
     b.innerHTML = `<span class="avatar" aria-hidden="true">${esc(n[0].toUpperCase())}</span>My alerts`;
   } else b.textContent = appDb ? 'Sign in' : 'Alerts';
 });
-if (!IN_APP && IS_ANDROID) { const g = $('#getAppBtn'); g.hidden = false; g.href = C.androidApk; g.onclick = () => track('download'); }
+if (!IN_APP && IS_ANDROID) { const g = $('#getAppBtn'); g.hidden = false; g.href = C.androidApk; g.onclick = () => track('download'); const n = $('#appNote'); if (n) n.hidden = false; }
 
 /* ================================================================ live */
 async function refreshToday(notify = false) {
