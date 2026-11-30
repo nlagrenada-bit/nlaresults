@@ -144,10 +144,13 @@ button{font:inherit}
 /* ------------------------------------------------------------ jackpots */
 .jackpots{background:var(--harbour-ink);color:#fff}
 .jackpots .wrap{display:grid;grid-template-columns:1fr 1fr;gap:0}
-.jp{padding:26px 20px 28px;display:flex;align-items:center;gap:20px}
+.jp{padding:26px 20px 28px}
 .jp + .jp{border-left:1px solid rgb(255 255 255/.12)}
-.jp .ball{width:56px;height:56px;font-size:16px;font-family:var(--text);font-weight:700}
 .jp h3{margin:0;font-size:15px;color:#BFDCE5;font-weight:700}
+.jp h3 span{font-weight:400;color:#8FB4C1;margin-left:6px}
+.jp-last{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.jp-last > span:first-child{font-size:13px;font-weight:700;color:#BFDCE5}
+.jp-last .balls{gap:6px}
 .jp .amount{font-family:var(--display);font-weight:900;font-size:clamp(40px,5.4vw,64px);line-height:.95;color:var(--gold);
   font-variant-numeric:tabular-nums}
 .jp .amount.muted{font-size:26px;color:#E4F1F5}

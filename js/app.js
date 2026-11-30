@@ -184,11 +184,13 @@ function renderJackpots() {
   const jp = (g) => {
     const r = RECENT.filter(x => x.game === g && x.jackpot != null).sort((a, b) => b.draw_date.localeCompare(a.draw_date))[0];
     const next = nextDrawDate(g);
+    const G = GAMES[g];
+    const last = by[g] ? by[g].numbers.split(',').map(Number) : null;
     return `<div class="jp">
-      <span class="ball g-${g}" aria-hidden="true">${g === 'lotto' ? '5/34' : '6/28'}</span>
-      <div><h3>${GAMES[g].name} jackpot</h3>
-        ${r ? `<div class="amount">${esc(money(r.jackpot))}</div>` : '<div class="amount muted">Posted after the draw</div>'}
-        <p>Next draw ${esc(next)} at 7:45 pm${by[g] ? `. Last result ${by[g].numbers.split(',').map(Number).join(' ')}` : ''}</p></div></div>`;
+      <h3>${G.name} jackpot <span>${G.pick} numbers from 1 to ${G.hi}</span></h3>
+      ${r ? `<div class="amount">${esc(money(r.jackpot))}</div>` : '<div class="amount muted">Posted after the draw</div>'}
+      <p>Next draw ${esc(next)} at 7:45 pm</p>
+      ${last ? `<div class="jp-last"><span>Last draw</span><span class="balls">${balls(g, last, 'xs')}</span></div>` : ''}</div>`;
   };
   $('#jackpots').innerHTML = jp('lotto') + jp('super6');
 }
