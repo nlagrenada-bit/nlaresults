@@ -18,9 +18,10 @@ window.SIL_CONFIG = {
   //    (anon) key here. Until you do, the site still works: sign-in, alerts and
   //    sponsors simply stay hidden.
   app: {
-    url: '',   // e.g. 'https://abcdefghijklmnop.supabase.co'
-    key: '',   // e.g. 'sb_publishable_...'
+    url: 'https://api.wsko.win',   // e.g. 'https://abcdefghijklmnop.supabase.co'
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzkxOTAwNzgwLCJleHAiOjE5NDk1ODA3ODB9.03raBcrVtUqUIbB1nZpf_NTb3-hlcbkV0wvO59X91Tg',   // e.g. 'sb_publishable_...'
   },
+  
 
   // 3) Browser push alerts: the PUBLIC half of your VAPID key pair.
   //    The private half goes in Netlify as VAPID_PRIVATE_KEY (never here).
