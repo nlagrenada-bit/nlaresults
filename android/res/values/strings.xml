@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Lottery Insights</string>
+    <string name="app_name">Spicy Numbers</string>
     <!-- The live website the app shows. Change if the site moves to a new address. -->
     <string name="site_url">https://nlaresults.netlify.app</string>
     <!-- Read-only results database (same values as js/config.js "results"). -->

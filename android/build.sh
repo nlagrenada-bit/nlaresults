@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Builds and signs the Lottery Insights Android app without Android Studio.
+# Builds and signs the Spicy Numbers Android app without Android Studio.
 #
 # Needs (Ubuntu): sudo apt install openjdk-17-jdk aapt dalvik-exchange zipalign apksigner android-sdk-platform-23 librsvg2-bin
 # Usage:
 #   KEYSTORE=/path/release.jks KS_PASS='your-keystore-password' ./android/build.sh
-# Output: app/lottery-insights.apk  (served by the website at /app/lottery-insights.apk)
+# Output: app/spicy-numbers.apk  (served by the website at /app/spicy-numbers.apk)
 #
 # Keep release.jks and its password safe: every future update of the app MUST be
 # signed with the same key, or phones will refuse to install it over the old one.
@@ -19,13 +19,14 @@ rm -rf "$B" && mkdir -p "$B"/{gen,obj,res,apk}
 
 # Icons from the site's artwork
 cp -r res/. "$B/res/"
+ICON_SRC=../assets/icons/icon-source.png
 for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
   n=${d%%:*}; s=${d##*:}
   mkdir -p "$B/res/mipmap-$n" "$B/res/drawable-$n"
-  rsvg-convert -w "$s" -h "$s" ../assets/icons/icon.svg -o "$B/res/mipmap-$n/ic_launcher.png"
+  convert "$ICON_SRC" -resize "${s}x${s}" "$B/res/mipmap-$n/ic_launcher.png"
   rsvg-convert -w "$((s/2))" -h "$((s/2))" ../assets/icons/notify.svg -o "$B/res/drawable-$n/ic_notify.png"
 done
-rsvg-convert -w 144 -h 144 ../assets/icons/icon.svg -o "$B/res/drawable-xxhdpi/splash_logo.png"
+convert "$ICON_SRC" -resize 144x144 "$B/res/drawable-xxhdpi/splash_logo.png"
 
 # 1. resources -> R.java
 aapt package -f -m -J "$B/gen" -M AndroidManifest.xml -S "$B/res" -I "$SDK_JAR"
@@ -42,6 +43,6 @@ zipalign -f -p 4 "$B/unsigned.apk" "$B/aligned.apk"
 mkdir -p ../app
 apksigner sign --ks "$KEYSTORE" --ks-key-alias "$ALIAS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
   --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
-  --out ../app/lottery-insights.apk "$B/aligned.apk"
-apksigner verify --verbose ../app/lottery-insights.apk | head -5
-echo "Built app/lottery-insights.apk ($(du -h ../app/lottery-insights.apk | cut -f1))"
+  --out ../app/spicy-numbers.apk "$B/aligned.apk"
+apksigner verify --verbose ../app/spicy-numbers.apk | head -5
+echo "Built app/spicy-numbers.apk ($(du -h ../app/spicy-numbers.apk | cut -f1))"
