@@ -148,9 +148,10 @@ function extraBalls(r) {
     `<span class="xb" title="${label} ${text}"><img class="ball xball ${cls}" src="/assets/balls/${file}" alt="${label} ${text}" `
     + `onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ball xball fallback ${cls}',textContent:'${text}'}))">`
     + `<small>${label}</small></span>`;
-  const f = String(r.multiplier || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (!r) return '';
+  const f = String(r.multiplier || r.mx || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
   if (f) out.push(xb(`multix-${f}.png`, f, 'Multi-X', 'mx-ball'));
-  const l = String(r.free_ticket_letter || '').toUpperCase().replace(/[^A-Z]/g, '').charAt(0);
+  const l = String(r.free_ticket_letter || r.ft || '').toUpperCase().replace(/[^A-Z]/g, '').charAt(0);
   if (l) out.push(xb(`letter-${l}.png`, l, 'Free Ticket', 'ft-ball'));
   return out.length ? `<span class="xgroup"><span class="xsep" aria-hidden="true"></span>${out.join('')}</span>` : '';
 }
@@ -190,7 +191,7 @@ function renderJackpots() {
       <h3>${G.name} jackpot <span>${G.pick} numbers from 1 to ${G.hi}</span></h3>
       ${r ? `<div class="amount">${esc(money(r.jackpot))}</div>` : '<div class="amount muted">Posted after the draw</div>'}
       <p>Next draw ${esc(next)} at 7:45 pm</p>
-      ${last ? `<div class="jp-last"><span>Last draw</span><span class="balls">${balls(g, last, 'xs')}</span></div>` : ''}</div>`;
+      ${last ? `<div class="jp-last"><span>Last draw</span><span class="balls">${balls(g, last, 'xs')}${extraBalls(by[g])}</span></div>` : ''}</div>`;
   };
   $('#jackpots').innerHTML = jp('lotto') + jp('super6');
 }
@@ -204,6 +205,24 @@ function renderHomeBoard() {
   const nextAtLocal = day.slots.find(s => s.at > now)?.at;
   host.innerHTML = (isToday ? '' : `<li class="slot"><span></span><div class="who"><b>No draws today</b><span>Here are the draws for ${esc(longDate(day.date))}</span></div></li>`) +
     day.slots.map(s => slotRow(s, { nextAt: nextAtLocal, compact: true })).join('');
+}
+
+/* ============================================================ Multi-X guide */
+let HIST_REF = null, HIST_BY = null;
+function gameHistory(g) {
+  if (!ROWS) return [];
+  if (HIST_REF !== ROWS) { HIST_BY = E.historyByGame(ROWS); HIST_REF = ROWS; }
+  return HIST_BY[g] || [];
+}
+/** Multi-X advice for a predicted Play Way, Pick 3 or Cash 4 draw. Never shown on results. */
+function mxGuide(s, pred, compact) {
+  if (!pred || !E.MULTIX_GAMES.includes(s.game)) return '';
+  const a = E.multiXAdvice(gameHistory(s.game), s.game, s.period, pred.score);
+  if (!a) return '';
+  const tip = `${a.reasons.join('. ')}. Multi-X results are random and over time pay back about what they cost.`;
+  const chip = `<span class="mxg mxg-${a.verdict}" title="${esc(tip)}"><i aria-hidden="true">X</i>${esc(a.label)}</span>`;
+  if (compact) return `<div class="mxg-row">${chip}</div>`;
+  return `<div class="mxg-row">${chip}<span class="mxg-why">${esc(a.reasons.join('. '))}.</span></div>`;
 }
 
 function slotRow(s, { nextAt: nx, compact = false } = {}) {
@@ -233,7 +252,7 @@ function slotRow(s, { nextAt: nx, compact = false } = {}) {
       if (!badges.length && r.hits > 0) badges.push(`<span class="badge miss">${r.hits} position${r.hits > 1 ? 's' : ''}</span>`);
       if (badges.length) betBadges = `<div class="bet-badges">${badges.join('')}</div>`;
     }
-    middle = `<div class="vs"><div class="row"><span class="lab">Drawn</span><span class="balls">${balls(s.game, actual.nums, 'sm', hitCls)}</span></div>
+    middle = `<div class="vs"><div class="row"><span class="lab">Drawn</span><span class="balls">${balls(s.game, actual.nums, 'sm', hitCls)}${extraBalls(actual)}</span></div>
       ${pred && !compact ? `<div class="row"><span class="lab">Predicted</span><span class="balls">${balls(s.game, pred.numbers, 'xs', predHitCls)}</span></div>${betBadges}` : ''}</div>`;
     if (!r) right = '<span class="chip">Drawn</span>';
     else if (r.exact) right = '<span class="chip ok">Exact match</span>';
@@ -242,7 +261,8 @@ function slotRow(s, { nextAt: nx, compact = false } = {}) {
     else right = `<span>${r.hits} of ${G.pick} ${G.kind === 'positional' ? 'positions' : 'numbers'} matched</span>`;
   } else if (pred) {
     middle = `<div><span class="balls">${balls(s.game, pred.numbers, 'sm')}</span>
-      ${!compact && pred.alternates?.length ? `<div class="alt">${altText(G, pred.alternates)}</div>` : ''}</div>`;
+      ${!compact && pred.alternates?.length ? `<div class="alt">${altText(G, pred.alternates)}</div>` : ''}
+      ${past ? '' : mxGuide(s, pred, compact)}</div>`;
     right = `${isNext ? '<span class="chip live">Next draw</span><br>' : ''}
       <span class="signal" title="How strongly the five models agree. Not a chance of winning.">Model score ${pred.score}<i style="--w:${pred.score}%"></i></span>
       ${compact ? '' : `<br><span>Odds 1 in ${G.odds.toLocaleString()}</span>`}`;
@@ -542,7 +562,7 @@ async function runCheck() {
   let near = 0, checkedCount = 0;
 
   // Helper: score a set of drawn/predicted nums against the player's nums
-  function scoreMatch(drawNums, label, dateStr, period) {
+  function scoreMatch(drawNums, label, dateStr, period, row = null) {
     if (G.kind === 'positional') {
       const r = E.scorePrediction(game, nums, drawNums);
       const straight = r.exact;
@@ -556,13 +576,13 @@ async function runCheck() {
       if (G.pick === 4 && r.first3) wins.push('First 3');
       if (G.pick === 4 && r.last3) wins.push('Last 3');
       if (wins.length) {
-        matches.push({ nums: drawNums, label: wins.join(', '), tag: label, dateStr, period, hit: (n, i) => straight || nums.includes(n) ? 'hit' : '', priority: straight ? 10 : box ? 8 : 5 });
+        matches.push({ row, nums: drawNums, label: wins.join(', '), tag: label, dateStr, period, hit: (n, i) => straight || nums.includes(n) ? 'hit' : '', priority: straight ? 10 : box ? 8 : 5 });
       } else if (G.pick > 1 && r.hits >= G.pick - 1) {
         near++;
       }
     } else {
       const set = new Set(nums), k = drawNums.filter(n => set.has(n)).length;
-      if (k >= 2) matches.push({ nums: drawNums, label: `${k} of ${G.pick} matched`, tag: label, dateStr, period, k, priority: k, hit: (n) => set.has(n) ? 'hit' : '' });
+      if (k >= 2) matches.push({ row, nums: drawNums, label: `${k} of ${G.pick} matched`, tag: label, dateStr, period, k, priority: k, hit: (n) => set.has(n) ? 'hit' : '' });
     }
   }
 
@@ -570,7 +590,7 @@ async function runCheck() {
   if (source === 'results' || source === 'both') {
     const hist = ROWS.filter(d => d.game === game && d.date >= cutoff && (!periodFilter || d.period === periodFilter));
     checkedCount += hist.length;
-    for (const d of hist) scoreMatch(d.nums, 'Result', d.date, d.period);
+    for (const d of hist) scoreMatch(d.nums, 'Result', d.date, d.period, d);
   }
 
   // Check against stored predictions
@@ -599,7 +619,7 @@ async function runCheck() {
       <span class="balls" style="display:inline-flex;vertical-align:middle">${balls(game, nums, 'xs')}</span> in ${esc(G.name)}, ${esc(span)}${esc(perLabel)} (${checkedCount.toLocaleString()} ${esc(srcLabel)} checked).
       ${near ? `${near} more missed by one digit.` : ''}</p>
     ${matches.slice(0, 80).map(m => `<div class="match"><span class="when"><b>${esc(m.label)}</b><br><span class="chip ${m.tag === 'Prediction' ? 'gold' : ''} xs">${esc(m.tag)}</span> ${esc(longDate(m.dateStr))}, ${esc(periodLabel(game, m.period))}</span>
-      <span class="balls">${balls(game, m.nums, 'sm', m.hit)}</span></div>`).join('')}
+      <span class="balls">${balls(game, m.nums, 'sm', m.hit)}${m.row ? extraBalls(m.row) : ''}</span></div>`).join('')}
     <p class="note">${source === 'predictions' ? 'Predictions are statistical estimates and do not guarantee a win.' : 'Always confirm a win with an authorised lottery agent before relying on it.'}</p>
     <button class="btn plain sm" type="button" id="saveNums">Save these numbers</button>`;
   $('#saveNums').onclick = () => saveNumbers(game, nums.join(' '));

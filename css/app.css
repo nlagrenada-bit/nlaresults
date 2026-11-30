@@ -230,6 +230,18 @@ button{font:inherit}
 .sym img{width:30px;height:30px;object-fit:contain}
 .draw-nums{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
 .draw-extras{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* Multi-X guide on predicted draws */
+.mxg-title{margin:22px 0 0;font-size:18px}
+.mxg-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}
+.mxg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:3px 10px 3px 3px;border-radius:999px;cursor:help;white-space:nowrap}
+.mxg i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10.5px;font-weight:900;color:#4a3a00;
+  background:radial-gradient(circle at 32% 28%,#fff9 0,#fff0 45%),linear-gradient(160deg,#ffdf6b,#c89a00)}
+.mxg-add{background:var(--green-soft);color:var(--green)}
+.mxg-maybe{background:#FFF3B8;color:#6B5600}
+.mxg-skip{background:var(--line-soft);color:var(--ink-3)}
+.mxg-skip i{filter:grayscale(1);opacity:.7}
+.mxg-why{font-size:12.5px;color:var(--ink-3);line-height:1.35;flex:1 1 220px}
+
 /* Multi-X and Free Ticket: smaller balls right after the winning numbers */
 .xgroup{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap}
 .xsep{width:1px;align-self:stretch;min-height:28px;background:var(--line);margin:0 2px}
@@ -244,6 +256,9 @@ img.ball.xball{background:none;box-shadow:0 2px 4px rgb(0 0 0/.18);object-fit:co
 .latest .xsep{background:rgb(255 255 255/.25);min-height:46px}
 .latest .ball.xball{width:46px;height:46px;font-size:18px}
 .latest .xb small{color:#D6E8EE;font-size:11.5px}
+.jackpots .xsep{background:rgb(255 255 255/.25)}
+.jackpots .xb small{color:#D6E8EE}
+.jackpots .ball.xball{width:28px;height:28px}
 .ftl{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--ink-2)}
 .mx{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);font-weight:700}
 .mx img.ball{object-fit:contain}

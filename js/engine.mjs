@@ -91,19 +91,24 @@ function addDays(date, n) {
  *  - live public_archive / public_results: { draw_date, game, period, draw_number, numbers }
  */
 export function normalizeRow(r) {
-  let date, game, period, drawNo, numbers;
+  let date, game, period, drawNo, numbers, mx = null, ft = null;
   if (Array.isArray(r)) {
     [date, , game, , period, drawNo, numbers] = r;
+    ft = r[8] || null; mx = r[9] || null;
     const map = game === 'cash_pop' ? LABEL_TO_KEY.cash_pop : LABEL_TO_KEY.daily;
     period = GAMES[game]?.kind === 'set' ? '' : (map[period] ?? '');
   } else {
     date = r.draw_date; game = r.game; period = r.period || '';
     drawNo = r.draw_number; numbers = r.numbers;
+    mx = r.multiplier || null; ft = r.free_ticket_letter || null;
   }
   if (!GAMES[game] || !date || numbers == null) return null;
   const nums = String(numbers).split(',').map(s => s.trim()).filter(s => s !== '').map(Number);
   if (!nums.length || nums.some(n => !Number.isFinite(n))) return null;
-  return { date, game, period, drawNo: drawNo ? Number(drawNo) : null, nums };
+  const d = { date, game, period, drawNo: drawNo ? Number(drawNo) : null, nums };
+  if (mx) d.mx = String(mx).trim().toUpperCase();          // Multi-X result: FP, 2X, 3X, 5X, 7X, 10X
+  if (ft) d.ft = String(ft).trim().toUpperCase().charAt(0); // Lotto / Super 6 free ticket letter
+  return d;
 }
 
 export const drawKey = (d) => `${d.date}|${d.game}|${d.period}`;
@@ -113,7 +118,10 @@ export function mergeRows(...sources) {
   const map = new Map();
   for (const src of sources) for (const raw of src) {
     const d = raw && raw.nums ? raw : normalizeRow(raw);
-    if (d) map.set(drawKey(d), d);
+    if (!d) continue;
+    const k = drawKey(d), prev = map.get(k);
+    // a later source wins, but never loses the Multi-X / free ticket a fuller source had
+    map.set(k, prev ? { ...d, mx: d.mx ?? prev.mx, ft: d.ft ?? prev.ft } : d);
   }
   return [...map.values()].sort((a, b) =>
     a.date === b.date ? slotTime(a.date, a.period) - slotTime(b.date, b.period) : a.date < b.date ? -1 : 1);
@@ -469,6 +477,67 @@ export function predictWeek(rows, fromDate = gdToday(), days = 6, fixed = {}) {
       }),
     };
   });
+}
+
+/* ------------------------------------------------------------- Multi-X guide */
+
+/**
+ * Multi-X is a paid add-on for Play Way, Pick 3 and Cash 4: it doubles the stake
+ * and multiplies any prize by the multiplier drawn (3X, 5X, 7X, sometimes 2X or a
+ * 10X promotion), or gives a free ticket (FP). Counting FP as 1x, the long-run
+ * average multiplier is about 2.0x, the same as the extra cost, so Multi-X is
+ * roughly break-even over time. multiXAdvice() tells a player when it has been
+ * paying better than that at this draw time, and when their pick is strongest.
+ */
+export const MULTIX_GAMES = ['play_way', 'pick3', 'cash4'];
+export const mxValue = (m) => m === 'FP' ? 1 : (parseInt(m, 10) || null);
+// Prediction score that marks the top third of picks for each game (ensemble-3.0).
+const MX_STRONG = { play_way: 61, pick3: 68, cash4: 67 };
+
+/**
+ * @param {Array} history  chronological draws of this game before the slot (with .mx)
+ * @param {string} game
+ * @param {string} period
+ * @param {number|null} predScore  model score of the prediction for this slot
+ * @returns {{verdict:'add'|'maybe'|'skip', label:string, points:number, avg:number,
+ *            rate3:number, since:number, gap:number, promo:boolean, strong:boolean,
+ *            reasons:string[], sample:number}|null}
+ */
+export function multiXAdvice(history, game, period, predScore = null) {
+  if (!MULTIX_GAMES.includes(game)) return null;
+  const all = history.filter(d => d.mx && mxValue(d.mx));
+  if (all.length < 60) return null;
+  const per = all.filter(d => d.period === period);
+  const src = per.length >= 60 ? per : all;
+  const recent = src.slice(-90);                       // about the last 3 months of this draw time
+  const vals = recent.map(d => mxValue(d.mx));
+  const avg = sum(vals) / vals.length;
+  const rate3 = vals.filter(v => v >= 3).length / vals.length;
+
+  // How long since this draw time paid 5X or better, against its usual gap
+  let lastBig = -1;
+  src.forEach((d, i) => { if (mxValue(d.mx) >= 5) lastBig = i; });
+  const bigCount = src.filter(d => mxValue(d.mx) >= 5).length;
+  const since = lastBig < 0 ? src.length : src.length - 1 - lastBig;
+  const gap = bigCount ? src.length / bigCount : src.length;
+
+  // Promotion: 10X (or 2X) results appearing in the last two weeks of this game
+  const lastDate = all[all.length - 1].date;
+  const promo = all.some(d => d.date >= addDays(lastDate, -14) && (mxValue(d.mx) >= 10 || d.mx === '2X'));
+  const strong = predScore != null && predScore >= (MX_STRONG[game] ?? 100);
+
+  const reasons = [];
+  let points = 0;
+  if (avg >= 2.0) { points++; reasons.push(`Multi-X has averaged ${avg.toFixed(1)}x at this draw time lately, covering its 2x cost`); }
+  else reasons.push(`Multi-X has averaged ${avg.toFixed(1)}x at this draw time lately, under its 2x cost`);
+  if (since >= 1.5 * gap) { points++; reasons.push(`5X or better is running late here (${since} draws since the last, usually about ${Math.round(gap)})`); }
+  if (promo) { points++; reasons.push('A Multi-X promotion looks active (10X or 2X results in the last two weeks)'); }
+  if (strong) { points++; reasons.push('This is one of the stronger picks for this game'); }
+
+  const verdict = points >= 2 ? 'add' : points === 1 ? 'maybe' : 'skip';
+  const label = verdict === 'add' ? 'Add Multi-X' : verdict === 'maybe' ? 'Multi-X optional' : 'Skip Multi-X';
+  return { verdict, label, points, avg: +avg.toFixed(2), rate3: +rate3.toFixed(3), since, gap: +gap.toFixed(1),
+           promo, strong, reasons, sample: recent.length };
 }
 
 /* --------------------------------------------------------- scoring/backtest */

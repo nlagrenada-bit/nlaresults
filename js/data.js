@@ -25,7 +25,7 @@ export function loadHistory() {
     try {
       for (let page = 0; page < 40; page++) {
         const { data, error } = await resultsDb.from('public_archive')
-          .select('draw_date,period,game,draw_number,numbers')
+          .select('draw_date,period,game,draw_number,numbers,multiplier,free_ticket_letter')
           .gte('draw_date', maxDate)
           .order('draw_date', { ascending: true })
           .range(page * 1000, page * 1000 + 999);
