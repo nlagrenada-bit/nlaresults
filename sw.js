@@ -1,9 +1,9 @@
 // sw.js - offline shell and result alerts (Web Push).
-const VERSION = 'sil-v2.0.0';
+const VERSION = 'sn-v3.1.0';
 const SHELL = [
   '/', '/index.html', '/css/app.css', '/js/config.js', '/js/app.js', '/js/core.js', '/js/data.js',
   '/js/engine.mjs', '/js/account.js', '/js/sponsors.js', '/js/predict-worker.mjs', '/js/vendor/supabase.js',
-  '/assets/icons/icon-192.png', '/manifest.webmanifest',
+  '/assets/icons/icon-192.png', '/assets/icons/favicon-32.png', '/manifest.webmanifest',
   '/assets/fonts/big-shoulders-display-latin-800-normal.woff2',
   '/assets/fonts/big-shoulders-display-latin-900-normal.woff2',
   '/assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2',
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'New lottery result', {
+  e.waitUntil(self.registration.showNotification(d.title || 'Spicy Numbers: new result', {
     body: d.body || 'A new result has been posted.',
     icon: '/assets/icons/icon-192.png',
     badge: '/assets/icons/icon-192.png',

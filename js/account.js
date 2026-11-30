@@ -321,7 +321,7 @@ function deviceBlock(dev, on) {
       ${NATIVE ? '' : '<button class="btn plain sm" id="devOff">Turn off on this device</button>'}</div>`;
   if (dev.permission === 'denied')
     return `<p><span class="chip">Blocked</span></p><p class="note">Notifications are blocked. ${IN_APP
-      ? 'Open your phone Settings, then Apps, Lottery Insights, Notifications, and allow them.'
+      ? 'Open your phone Settings, then Apps, Spicy Numbers, Notifications, and allow them.'
       : 'Allow notifications for this site in your browser settings, then reload.'}</p>`;
   return `<p class="note">Alerts are not on for this ${IN_APP ? 'phone' : 'browser'} yet.</p>
     <button class="btn red" id="devOn">Turn on alerts here</button>`;

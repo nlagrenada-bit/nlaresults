@@ -12,7 +12,8 @@
 <meta property="og:image" content="https://images.unsplash.com/photo-1587357351802-437cbd24a6a3?auto=format&fit=crop&w=1200&h=630&q=70">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/assets/icons/icon-192.png" sizes="192x192">
-<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+<link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-180.png">
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preload" href="/assets/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/app.css">
@@ -25,14 +26,7 @@
 <header class="masthead">
   <div class="wrap">
     <a class="wordmark" href="#/" aria-label="Spicy Numbers, home">
-      <svg viewBox="0 0 44 30" aria-hidden="true">
-        <defs>
-          <radialGradient id="shine" cx=".35" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        </defs>
-        <circle cx="11" cy="17" r="10" fill="#CE1126"/><circle cx="11" cy="17" r="10" fill="url(#shine)"/>
-        <circle cx="22" cy="12" r="10" fill="#FCD116"/><circle cx="22" cy="12" r="10" fill="url(#shine)"/>
-        <circle cx="33" cy="17" r="10" fill="#007A5E"/><circle cx="33" cy="17" r="10" fill="url(#shine)"/>
-      </svg>
+      <img class="mark" src="/assets/icons/icon-192.png" width="48" height="48" alt="">
       <span><b>Spicy Numbers</b><small>Grenada</small></span>
     </a>
     <nav class="topnav" aria-label="Main">
@@ -240,12 +234,13 @@
       <div class="panel panel-pad">
         <p style="margin-top:0">Each draw gets its own pick. The engine looks at the whole history of that game, the history of the same draw time (for example every Evening draw), and the same weekday, then combines five models:</p>
         <div class="models">
-          <div><b>Frequency (25%)</b><span>How often each number has come up, smoothed so small samples do not overreact.</span></div>
-          <div><b>Markov chain (20%)</b><span>Which numbers have tended to follow the most recent result, projected forward to the target draw.</span></div>
-          <div><b>Overdue numbers (20%)</b><span>Numbers that have gone longest past their usual gap between appearances.</span></div>
-          <div><b>Recent form (20%)</b><span>Recent draws count more than old ones, fading by 3% per draw.</span></div>
-          <div><b>Monte Carlo (15%)</b><span>10,000 simulated draws from the blended model; numbers that win most often score higher.</span></div>
+          <div><b>Frequency (22%)</b><span>How often each number has come up overall, at this draw time and on this weekday, smoothed so small samples do not overreact.</span></div>
+          <div><b>Markov chain (18%)</b><span>Which numbers have tended to follow the latest result, and what usually follows the last result at this same draw time.</span></div>
+          <div><b>Overdue numbers (20%)</b><span>Numbers that have gone longest past their usual gap, counted overall and at this draw time.</span></div>
+          <div><b>Recent form (20%)</b><span>Recent draws count more than old ones, overall and at this draw time.</span></div>
+          <div><b>Monte Carlo (20%)</b><span>Recent draws are reshuffled hundreds of times; numbers that keep coming out on top score higher.</span></div>
         </div>
+        <p class="note">Every model gets a fair say: each is put on the same 0 to 1 scale before it is weighted. Draws of the same game on the same day never repeat a pick, and Pick 3 and Cash 4 never repeat it as a Mix either, so following every draw covers different numbers.</p>
         <p class="note" style="margin-bottom:0">The model score shows how strongly the five models agree on a pick. It is not a chance of winning.</p>
       </div>
       <div class="sponsors" id="sponsors-predictions" hidden></div>
@@ -363,7 +358,7 @@
 <footer class="site">
   <div class="wrap">
     <div>
-      <p style="margin-top:0"><b>Spicy Numbers</b><br>Independent Grenada lottery results, alerts and number insights.</p>
+      <p style="margin-top:0"><img class="foot-mark" src="/assets/icons/icon-192.png" width="40" height="40" alt=""><b>Spicy Numbers</b><br>Independent Grenada lottery results, alerts and number insights.</p>
       <p>Not affiliated with, endorsed by or operated by the National Lotteries Authority of Grenada. Official draw records take priority over anything shown here.</p>
       <p><a href="#/about">About, privacy and photo credits</a></p>
     </div>

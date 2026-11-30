@@ -34,13 +34,26 @@ export default async () => {
     const dataThrough = drawKey(rows[rows.length - 1]);
 
     // ---- predict and store future slots (frozen 10 minutes before each draw)
+    // Slots that are already frozen keep their stored numbers, and every slot is told
+    // what the earlier draws of the same game that day were given, so no draw of the
+    // day repeats another (Pick 3 and Cash 4 not even as a Mix).
     const cutoff = Date.now() + 10 * 60e3;
+    const days = upcomingDays(gdToday(), 6);
+    const stored = await rest(A_URL, A_KEY,
+      `predictions?select=game,draw_date,period,numbers&draw_date=gte.${days[0].date}&draw_date=lte.${days[days.length - 1].date}`);
+    const frozen = new Map((stored || []).map(r => [`${r.draw_date}|${r.game}|${r.period}`, r.numbers.split(',').map(Number)]));
     const out = [];
-    for (const day of upcomingDays(gdToday(), 6)) {
+    for (const day of days) {
+      const given = {};
       for (const s of day.slots) {
-        if (s.at <= cutoff) continue;
-        const p = predictSlot(hist[s.game], s.game, s.date, s.period);
+        const key = `${s.date}|${s.game}|${s.period}`;
+        if (s.at <= cutoff) {
+          if (frozen.has(key)) (given[s.game] ||= []).push(frozen.get(key));
+          continue;
+        }
+        const p = predictSlot(hist[s.game], s.game, s.date, s.period, given[s.game] || []);
         if (!p) continue;
+        (given[s.game] ||= []).push(p.numbers);
         out.push({
           game: s.game, draw_date: s.date, period: s.period,
           numbers: p.numbers.join(','), alternates: p.alternates.join(','), score: p.score,

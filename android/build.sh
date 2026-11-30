@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds and signs the Spicy Numbers Android app without Android Studio.
 #
-# Needs (Ubuntu): sudo apt install openjdk-17-jdk aapt dalvik-exchange zipalign apksigner android-sdk-platform-23 librsvg2-bin
+# Needs (Ubuntu): sudo apt install openjdk-17-jdk aapt dalvik-exchange zipalign apksigner android-sdk-platform-23 librsvg2-bin imagemagick
 # Usage:
 #   KEYSTORE=/path/release.jks KS_PASS='your-keystore-password' ./android/build.sh
 # Output: app/spicy-numbers.apk  (served by the website at /app/spicy-numbers.apk)
@@ -24,6 +24,9 @@ for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
   n=${d%%:*}; s=${d##*:}
   mkdir -p "$B/res/mipmap-$n" "$B/res/drawable-$n"
   convert "$ICON_SRC" -resize "${s}x${s}" "$B/res/mipmap-$n/ic_launcher.png"
+  # adaptive icon foreground: 108dp canvas, badge at 72% so it sits inside the safe zone
+  fg=$((s * 9 / 4)); inner=$((fg * 72 / 100))
+  convert -size "${fg}x${fg}" xc:none \( "$ICON_SRC" -resize "${inner}x${inner}" \) -gravity center -composite "$B/res/mipmap-$n/ic_launcher_fg.png"
   rsvg-convert -w "$((s/2))" -h "$((s/2))" ../assets/icons/notify.svg -o "$B/res/drawable-$n/ic_notify.png"
 done
 convert "$ICON_SRC" -resize 144x144 "$B/res/drawable-xxhdpi/splash_logo.png"

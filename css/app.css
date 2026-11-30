@@ -41,7 +41,8 @@ button{font:inherit}
 .masthead{background:var(--harbour-deep);color:#fff;position:sticky;top:0;z-index:30}
 .masthead .wrap{display:flex;align-items:center;gap:18px;height:64px}
 .wordmark{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
-.wordmark svg{width:44px;height:30px;flex-shrink:0}
+.wordmark .mark{width:48px;height:48px;flex-shrink:0;object-fit:contain;filter:drop-shadow(0 2px 3px rgb(0 0 0/.3))}
+.foot-mark{width:40px;height:40px;object-fit:contain;float:left;margin:0 10px 4px 0}
 .wordmark b{display:block;font-family:var(--display);font-weight:800;font-size:24px;line-height:.95;letter-spacing:.01em}
 .wordmark small{display:block;font-size:12.5px;color:#9FC3CF;line-height:1.2}
 .topnav{display:flex;gap:4px;margin-left:auto}
@@ -226,6 +227,20 @@ button{font:inherit}
 .sym img{width:30px;height:30px;object-fit:contain}
 .draw-nums{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
 .draw-extras{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* Multi-X and Free Ticket: smaller balls right after the winning numbers */
+.xgroup{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.xsep{width:1px;align-self:stretch;min-height:28px;background:var(--line);margin:0 2px}
+.xb{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+.xb small{font-size:10.5px;font-weight:700;color:var(--ink-3);line-height:1;white-space:nowrap}
+.ball.xball{width:30px;height:30px;font-size:13px}
+img.ball.xball{background:none;box-shadow:0 2px 4px rgb(0 0 0/.18);object-fit:contain}
+.ball.xball.fallback.mx-ball{--c1:#ffdf6b;--c2:#c89a00;color:#4a3a00;text-shadow:none}
+.ball.xball.fallback.ft-ball{--c1:#f4f6f9;--c2:#9aa6b6;color:#1b2a4a;text-shadow:none}
+.drop .xb .ball{animation-delay:.8s}
+.drop .xb + .xb .ball{animation-delay:.95s}
+.latest .xsep{background:rgb(255 255 255/.25);min-height:46px}
+.latest .ball.xball{width:46px;height:46px;font-size:18px}
+.latest .xb small{color:#D6E8EE;font-size:11.5px}
 .ftl{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--ink-2)}
 .mx{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);font-weight:700}
 .mx img.ball{object-fit:contain}

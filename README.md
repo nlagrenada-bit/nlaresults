@@ -1,4 +1,4 @@
-# Spice Isle Lottery Insights
+# Spicy Numbers
 
 Independent player site and Android app for Grenada lottery draws: live results,
 result alerts, Mon to Sat predictions for every draw, number stats, a number
@@ -19,7 +19,7 @@ checker, a sponsor carousel, and a private settings page with reports.
 | `netlify/functions/notify-results.mjs` | Runs every 2 min: sends browser alerts for new results |
 | `supabase/04_*.sql`, `05_*.sql` | Results Desk views (already in place, unchanged) |
 | `supabase/app/01_player_app.sql` | Database for the player features (new, separate project) |
-| `app/lottery-insights.apk` | The Android app, served to Android visitors |
+| `app/spicy-numbers.apk` | The Android app, served to Android visitors |
 | `android/` | Android app source and `build.sh` to rebuild it |
 | `data/` | Bundled archive, 2018 to 1 Sep 2026. The site tops it up live from the database |
 
@@ -121,9 +121,9 @@ without alerting, so nobody gets a flood.
 
 ## The Android app
 
-- `app/lottery-insights.apk` is signed and ready. Android visitors see a
+- `app/spicy-numbers.apk` is signed and ready. Android visitors see a
   **Get the Android app** button; you can also share the link
-  `https://nlaresults.netlify.app/app/lottery-insights.apk`.
+  `https://nlaresults.netlify.app/app/spicy-numbers.apk`.
 - First install: Android asks to allow installs from the browser. That is normal
   for apps outside the Play Store.
 - The app shows the live website, so site changes reach the app instantly with no reinstall.

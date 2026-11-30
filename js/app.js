@@ -76,19 +76,27 @@ function runWorker(msg) {
 async function computeWeek() {
   if (!ROWS) return;
   const from = today();
+  // Stored predictions first: frozen ones are fixed, and later draws of the same day
+  // must not repeat them, exactly as the trainer does.
+  await loadStored(from);
+  const soon = Date.now() + 10 * 60e3, fixed = {};
+  for (const day of E.upcomingDays(from, 6)) for (const s of day.slots) {
+    const st = STORED.get(slotKey(s));
+    if (st && s.at <= soon) fixed[slotKey(s)] = st.numbers.split(',').map(Number);
+  }
   let week;
-  try { week = (await runWorker({ type: 'week', rows: ROWS, from, days: 6 })).week; }
-  catch { week = E.predictWeek(ROWS, from, 6); }   // fallback: main thread
+  try { week = (await runWorker({ type: 'week', rows: ROWS, from, days: 6, fixed })).week; }
+  catch { week = E.predictWeek(ROWS, from, 6, fixed); }   // fallback: main thread
   WEEK = week;
-  await loadStored();
   renderHomeBoard();
   if (currentView === 'predict') renderPredict();
 }
-async function loadStored() {
-  if (!appDb || !WEEK) return;
+async function loadStored(from = today()) {
+  if (!appDb) return;
+  const days = E.upcomingDays(from, 6);
   try {
     const { data } = await appDb.from('predictions').select('*')
-      .gte('draw_date', WEEK[0].date).lte('draw_date', WEEK[WEEK.length - 1].date);
+      .gte('draw_date', days[0].date).lte('draw_date', days[days.length - 1].date);
     STORED = new Map((data || []).map(r => [`${r.draw_date}|${r.game}|${r.period}`, r]));
   } catch {}
 }
@@ -133,6 +141,19 @@ function latestByGame() {
   }
   return by;
 }
+/** Multi-X and Free Ticket as small balls that sit right after the winning numbers. */
+function extraBalls(r) {
+  const out = [];
+  const xb = (file, text, label, cls) =>
+    `<span class="xb" title="${label} ${text}"><img class="ball xball ${cls}" src="/assets/balls/${file}" alt="${label} ${text}" `
+    + `onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ball xball fallback ${cls}',textContent:'${text}'}))">`
+    + `<small>${label}</small></span>`;
+  const f = String(r.multiplier || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (f) out.push(xb(`multix-${f}.png`, f, 'Multi-X', 'mx-ball'));
+  const l = String(r.free_ticket_letter || '').toUpperCase().replace(/[^A-Z]/g, '').charAt(0);
+  if (l) out.push(xb(`letter-${l}.png`, l, 'Free Ticket', 'ft-ball'));
+  return out.length ? `<span class="xgroup"><span class="xsep" aria-hidden="true"></span>${out.join('')}</span>` : '';
+}
 function renderLatest(animate = true) {
   const by = latestByGame();
   const games = GAME_ORDER.filter(g => by[g]);
@@ -142,13 +163,11 @@ function renderLatest(animate = true) {
   const nums = String(r.numbers).split(',');
   const extras = [];
   if (r.game === 'play_way') extras.push(`<span class="chip">${esc(symbolFor(nums[0]))}</span>`);
-  if (r.multiplier) extras.push(`<span class="chip gold">Multi-X ${esc(r.multiplier)}</span>`);
-  if (r.free_ticket_letter) extras.push(`<span class="chip"><span class="ball xs g-letter">${esc(r.free_ticket_letter)}</span> Free Ticket</span>`);
   if (r.payout != null) extras.push(`<span class="chip">Paid out ${esc(money(r.payout))}</span>`);
   const when = r.draw_date === today() ? 'Today' : shortDay(r.draw_date).day + ' ' + shortDay(r.draw_date).date;
   $('#latestBody').innerHTML = `
     <p class="which">${esc(GAMES[r.game].name)}</p>
-    <div class="balls ${animate ? 'drop' : ''}">${balls(r.game, nums.map(n => r.game === 'pick3' || r.game === 'cash4' ? n : Number(n)), nums.length > 4 ? 'lg' : 'xl')}</div>
+    <div class="balls ${animate ? 'drop' : ''}">${balls(r.game, nums.map(n => r.game === 'pick3' || r.game === 'cash4' ? n : Number(n)), nums.length > 4 ? 'lg' : 'xl')}${extraBalls(r)}</div>
     ${extras.length ? `<div class="extras">${extras.join('')}</div>` : ''}
     <p class="meta">${esc(periodLabel(r.game, r.period || ''))}, ${esc(when)} at ${esc(periodTime(r.period || ''))}</p>`;
   $('#latestStrip').innerHTML = games.map(g =>
@@ -355,18 +374,9 @@ function renderDay(rows, date) {
 function drawRow(r, isToday) {
   const nums = String(r.numbers).split(',').map(n => r.game === 'pick3' || r.game === 'cash4' ? n : Number(n));
   const inlineExtras = [];
-  const belowExtras = [];
   if (r.game === 'play_way') {
     const n = String(nums[0]).padStart(2, '0');
     inlineExtras.push(`<span class="sym"><img src="/assets/playway/${n}.png" alt="" onerror="this.remove()">${esc(symbolFor(nums[0]))}</span>`);
-  }
-  // Multi-X and Free Ticket go on a separate line, with animation
-  if (r.multiplier) {
-    const f = String(r.multiplier).toUpperCase();
-    belowExtras.push(`<span class="mx drop"><img class="ball sm" src="/assets/balls/multix-${esc(f)}.png" alt="Multi-X ${esc(f)}" onerror="this.outerHTML='<span class=\\'ball sm g-letter\\'>${esc(f)}</span>'">&nbsp;Multi-X ${esc(f)}</span>`);
-  }
-  if (r.free_ticket_letter) {
-    belowExtras.push(`<span class="ftl drop"><span class="ball sm g-letter">${esc(r.free_ticket_letter)}</span> Free Ticket Letter</span>`);
   }
   // Show mix ways for drawn numbers on positional multi-digit games
   if ((r.game === 'pick3' || r.game === 'cash4') && nums.length > 1) {
@@ -378,8 +388,7 @@ function drawRow(r, isToday) {
   else if (r.jackpot != null) right = `<div class="money"><b style="color:var(--harbour-deep)">${esc(money(r.jackpot))}</b><span>Jackpot</span></div>`;
   return `<div class="draw">
     <div class="when"><b>${esc(periodLabel(r.game, r.period || ''))}</b><span>${esc(periodTime(r.period || ''))}</span></div>
-    <div class="draw-nums"><div class="balls drop">${balls(r.game, nums)}${inlineExtras.join('')}</div>
-      ${belowExtras.length ? `<div class="draw-extras">${belowExtras.join('')}</div>` : ''}</div>${right}</div>`;
+    <div class="draw-nums"><div class="balls drop">${balls(r.game, nums)}${extraBalls(r)}${inlineExtras.join('')}</div></div>${right}</div>`;
 }
 $('#prevDay').onclick = () => setResultsDate(shiftDate(resultsDate, -1));
 $('#nextDay').onclick = () => setResultsDate(shiftDate(resultsDate, 1));

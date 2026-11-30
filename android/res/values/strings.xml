@@ -6,6 +6,6 @@
     <!-- Read-only results database (same values as js/config.js "results"). -->
     <string name="results_url">https://wynigmiquitkuujgviqg.supabase.co</string>
     <string name="results_key">sb_publishable_jzLBo2aJLtJ2jx4uAM4dVQ_qDmLlCZd</string>
-    <string name="channel_name">Lottery results</string>
+    <string name="channel_name">Spicy Numbers results</string>
     <string name="channel_desc">An alert when a new result is posted for the games you chose</string>
 </resources>
