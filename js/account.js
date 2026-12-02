@@ -1,6 +1,6 @@
 // js/account.js - player sign-in, alert choices, saved numbers, device alerts.
 import { GAMES, GAME_ORDER } from './engine.mjs';
-import { C, appDb, NATIVE, IN_APP, IS_ANDROID, PLATFORM, $, esc, toast, track, getSettings } from './core.js';
+import { C, appDb, NATIVE, IN_APP, IS_ANDROID, APK_URL, PLATFORM, $, esc, toast, track, getSettings } from './core.js';
 
 let user = null;
 let profile = null;
@@ -206,12 +206,12 @@ function friendly(err) {
 }
 
 function appCard() {
-  if (IN_APP || !IS_ANDROID) return '';
+  if (IN_APP) return '';
   return `<div class="panel panel-pad app-card get-app" style="margin-top:20px">
     <img class="icon" src="/assets/icons/icon-192.png" alt="">
     <div style="flex:1;min-width:220px"><b>Get the Android app</b><br>
-      <span class="note">Alerts arrive even when the app is closed. Install, open, and sign in with this account.</span></div>
-    <a class="btn red" href="${esc(C.androidApk)}" onclick="window.__silTrack&&window.__silTrack('download')">Download app</a></div>`;
+      <span class="note">Alerts arrive even when the app is closed. Install, open, and sign in with this account. ${IS_ANDROID ? '' : 'Open this page on your Android phone to install. '}iPhone app coming soon.</span></div>
+    <a class="btn red" href="${esc(APK_URL)}" download="spicy-numbers.apk" onclick="window.__silTrack&&window.__silTrack('download')">Download app</a></div>`;
 }
 
 async function renderSignedIn() {

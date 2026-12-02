@@ -18,6 +18,10 @@ export const appDb = C.app && C.app.url && C.app.key
 export const IN_APP = /SILApp\//.test(navigator.userAgent);
 export const NATIVE = IN_APP && window.SILNative ? window.SILNative : null;
 export const IS_ANDROID = /Android/i.test(navigator.userAgent);
+export const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// Android app download. Older config files still name lottery-insights.apk, which no
+// longer exists, so any missing or old value falls back to the current file.
+export const APK_URL = (!C.androidApk || /lottery-insights/i.test(C.androidApk)) ? '/app/spicy-numbers.apk' : C.androidApk;
 export const PLATFORM = IN_APP ? 'android' : 'web';
 
 export const $ = (s, el = document) => el.querySelector(s);

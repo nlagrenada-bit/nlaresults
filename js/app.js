@@ -1,6 +1,6 @@
 // js/app.js - routing and every public view.
 import * as E from './engine.mjs';
-import { C, appDb, IN_APP, IS_ANDROID, $, $$, esc, longDate, shortDay, time12, money, periodLabel,
+import { C, appDb, IN_APP, IS_ANDROID, APK_URL, $, $$, esc, longDate, shortDay, time12, money, periodLabel,
          periodTime, balls, symbolFor, toast, track, getSettings, MONTHS } from './core.js';
 import { loadHistory, onHistory, addLiveRows, loadDay, loadRecent, monthDays } from './data.js';
 import { initAuth, onAuth, renderAccount, saveNumbers } from './account.js';
@@ -678,7 +678,8 @@ onAuth((user, profile) => {
     b.innerHTML = `<span class="avatar" aria-hidden="true">${esc(n[0].toUpperCase())}</span>My alerts`;
   } else b.textContent = appDb ? 'Sign in' : 'Alerts';
 });
-if (!IN_APP && IS_ANDROID) { const g = $('#getAppBtn'); g.hidden = false; g.href = C.androidApk; g.onclick = () => track('download'); const n = $('#appNote'); if (n) n.hidden = false; }
+// Android app download links: everywhere except inside the app itself
+if (!IN_APP) $$('.apk-link').forEach(a => { a.href = APK_URL; a.addEventListener('click', () => track('download')); });
 
 /* ================================================================ live */
 async function refreshToday(notify = false) {
