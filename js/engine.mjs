@@ -528,8 +528,10 @@ export function predictWeek(rows, fromDate = gdToday(), days = 6, fixed = {}) {
  * Multi-X (Play Way, Pick 3, Cash 4) doubles the stake. Its multiplier is drawn from a
  * ball machine with a fixed set of balls, so the odds are exact and past Multi-X results
  * cannot change them (the archive since 2025 matches these machines, chi-square p 0.41
- * and 0.60). Free Play (FP) pays the prize unmultiplied and gives a free ticket for the
- * next draw of the same game.
+ * and 0.60). Free Play (FP) on a winning ticket pays the prize as normal plus a free
+ * ticket for the next draw of the same game. A losing ticket gets nothing from Multi-X.
+ * On the normal machine winners get 2.00x on average for double the stake (a fair deal,
+ * the free tickets are a small extra); on the 10X machine 2.17x, about 8% better.
  */
 export const MULTIX_GAMES = ['play_way', 'pick3', 'cash4'];
 export const MULTIX_MACHINES = {
@@ -546,11 +548,11 @@ export function multiXOdds(machine = 'normal') {
   const avg = sum(Object.entries(b).map(([k, n]) => mxValue(k) * n)) / total;
   return {
     machine, label: MULTIX_MACHINES[machine].label, total, p,
-    avg,                         // average prize multiplier (FP counts as 1x)
-    freeTicket: p.FP,            // chance of a free ticket for the next draw
-    cashChance: 1 - p.FP,        // chance the prize is multiplied (3X or better)
-    // value per dollar against a plain ticket, counting a free ticket as one plain ticket
-    valuePerDollar: (avg + p.FP) / 2,
+    avg,                         // average prize multiplier for a winner (FP counts as 1x)
+    freeTicket: p.FP,            // chance a winner also gets a free ticket
+    cashChance: 1 - p.FP,        // chance a winner's prize is multiplied (3X or better)
+    // value per dollar against a plain ticket (free tickets, a small extra, left out)
+    valuePerDollar: avg / 2,
   };
 }
 
@@ -563,30 +565,37 @@ export function multiXPromoActive(history) {
   return false;
 }
 
+/** "5 times in 7" style wording for a probability n / d. */
+function timesIn(n, d) {
+  const g = (x, y) => (y ? g(y, x % y) : x), k = g(n, d);
+  return `${n / k} time${n / k === 1 ? '' : 's'} in ${d / k}`;
+}
+
 /**
- * Multi-X guide for one predicted draw.
+ * Multi-X guide for one predicted draw, in plain words for players.
  * @param {Array} history  chronological draws of this game (with .mx)
  * @param {string} game
- * @param {object} [opts]  { promo: true | false } forces the machine (site setting); otherwise detected
- * @returns {{verdict:'promo'|'normal', label:string, odds:object, reasons:string[], detected:boolean}|null}
+ * @param {object} [opts]  { promo: true | false } from the site switch; otherwise detected
+ * @returns {{verdict:'promo'|'normal', label:string, summary:string, tip:string,
+ *            odds:object, detected:boolean}|null}
  */
 export function multiXAdvice(history, game, opts = {}) {
   if (!MULTIX_GAMES.includes(game)) return null;
   const detected = multiXPromoActive(history);
   const promo = typeof opts.promo === 'boolean' ? opts.promo : detected;
-  const o = multiXOdds(promo ? 'promo' : 'normal');
-  const pct = (x) => `${Math.round(x * 100)}%`;
-  const balls = Object.entries(o.p).map(([k, v]) => `${k === 'FP' ? 'Free Play' : k} ${pct(v)}`).join(', ');
-  const reasons = [
-    `${o.label} machine (${o.total} balls): ${balls}`,
-    `It pays ${o.avg.toFixed(2)}x on average for double the stake, plus a free ticket ${pct(o.freeTicket)} of the time`,
-    `That is about ${pct(o.valuePerDollar - 1)} more value per dollar than a plain ticket`,
-  ];
-  if (promo) reasons.push('The 10X promotion is on, the best time to add Multi-X');
+  const machine = promo ? 'promo' : 'normal';
+  const o = multiXOdds(machine), b = MULTIX_MACHINES[machine].balls;
+  const free = timesIn(b.FP, o.total), cash = timesIn(o.total - b.FP, o.total);
+  const mults = Object.keys(b).filter(k => k !== 'FP').map(k => parseInt(k, 10));
+  const multText = mults.slice(0, -1).join(', ') + (promo ? ' or even ' : ' or ') + mults[mults.length - 1];
+  const summary = promo
+    ? `The 10X promotion is on. Multi-X costs the same again as your ticket. If you win, ${cash} your prize is paid ${multText} times over, and the other ${free} you get your prize plus a free ticket for the next draw. On average it pays back a little more than it costs, so this is the best time to add it.`
+    : `Multi-X costs the same again as your ticket. If you win, ${cash} your prize is paid ${multText} times over, and the other ${free} you get your prize plus a free ticket for the next draw. On average it pays back what it costs, so add it if you want the chance of a bigger win.`;
+  const tip = `${summary} If you do not win, Multi-X gives nothing. A big multiplier is never "due": every Multi-X ball is a fresh draw.`;
   return {
-    verdict: promo ? 'promo' : 'normal',
-    label: promo ? 'Add Multi-X: 10X promo on' : 'Multi-X: good value',
-    odds: o, reasons, detected,
+    verdict: machine,
+    label: promo ? '10X promo on: best time for Multi-X' : 'Multi-X: a fair deal',
+    summary, tip, odds: o, detected,
   };
 }
 

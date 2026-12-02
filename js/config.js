@@ -31,6 +31,7 @@ window.SIL_CONFIG = {
 
   // Optional: mark a Multi-X 10X promotion as running, so the guide says so from the
   // first draw. true = all Multi-X games, or a list such as ['play_way'].
-  // Leave it out (or null) to detect the promotion from recent 10X results.
+  // The Multi-X switch on the private settings page (/admin/, Site switches) is easier
+  // and takes priority. Leave this null to detect the promotion from recent 10X results.
   multixPromo: null,
 };

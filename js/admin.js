@@ -169,13 +169,25 @@ const sw = (id, on, label, sub) => `<div class="toggle"><div><b>${label}</b><br>
 
 async function settings() {
   const p = pane('settings');
-  const [pred, alerts, ann] = await Promise.all([getSetting('predictions_enabled', true), getSetting('alerts_enabled', true),
-    getSetting('announcement', { enabled: false, text: '', link: '' })]);
+  const [pred, alerts, ann, promo] = await Promise.all([getSetting('predictions_enabled', true), getSetting('alerts_enabled', true),
+    getSetting('announcement', { enabled: false, text: '', link: '' }),
+    getSetting('multix_promo', { play_way: 'auto', pick3: 'auto', cash4: 'auto' })]);
+  const promoRow = (g, name) => `<div class="field" style="margin-top:10px"><label for="mx_${g}">${name}</label>
+      <select id="mx_${g}" data-g="${g}">
+        <option value="auto" ${(promo[g] || 'auto') === 'auto' ? 'selected' : ''}>Detect automatically</option>
+        <option value="on" ${promo[g] === 'on' ? 'selected' : ''}>10X promotion is on</option>
+        <option value="off" ${promo[g] === 'off' ? 'selected' : ''}>No promotion (normal machine)</option>
+      </select></div>`;
   p.innerHTML = `<div class="sec-head"><div><h2>Site switches</h2><p>Changes take effect for visitors on their next page load.</p></div></div>
     <div class="grid2">
       <div class="panel panel-pad">
         ${sw('sPred', pred === true, 'Predictions', 'Show the Predictions page and predicted numbers on the home page.')}
         ${sw('sAlerts', alerts === true, 'Result alerts', 'Send push alerts when new results are posted. Turn off to pause all alerts.')}
+      </div>
+      <div class="panel panel-pad">
+        <h3 style="margin-top:0">Multi-X 10X promotion</h3>
+        <p class="note" style="margin-top:0">Tells players when the 10X promotion machine is in use. Set it to on when a promotion starts and back to automatic when it ends. Automatic only notices a promotion once a 10X ball has come up, which can take a day or two.</p>
+        ${promoRow('play_way', 'Play Way')}${promoRow('pick3', 'Pick 3')}${promoRow('cash4', 'Cash 4')}
       </div>
       <form class="panel panel-pad" id="annForm">
         <h3 style="margin-top:0">Announcement bar</h3>
@@ -188,6 +200,10 @@ async function settings() {
     </div>`;
   $('#sPred').onchange = e => setSetting('predictions_enabled', e.target.checked);
   $('#sAlerts').onchange = e => setSetting('alerts_enabled', e.target.checked);
+  ['play_way', 'pick3', 'cash4'].forEach(g => $(`#mx_${g}`).onchange = () => {
+    promo[g] = $(`#mx_${g}`).value;
+    setSetting('multix_promo', { ...promo });
+  });
   $('#annForm').onsubmit = e => {
     e.preventDefault();
     const link = $('#aLink').value.trim();

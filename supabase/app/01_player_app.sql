@@ -57,7 +57,8 @@ insert into public.site_settings (key, value) values
   ('sponsor_seconds',      '6'),
   ('predictions_enabled',  'true'),
   ('announcement',         '{"enabled": false, "text": "", "link": ""}'),
-  ('alerts_enabled',       'true')
+  ('alerts_enabled',       'true'),
+  ('multix_promo',         '{"play_way": "auto", "pick3": "auto", "cash4": "auto"}')
 on conflict (key) do nothing;
 
 -- ----------------------------------------------------------------- sponsors

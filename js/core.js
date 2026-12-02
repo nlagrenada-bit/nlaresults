@@ -96,6 +96,8 @@ export function track(event, { view = null, game = null, sponsor = null, meta = 
 const DEFAULT_SETTINGS = {
   sponsors_enabled: false, sponsor_seconds: 6, predictions_enabled: true,
   alerts_enabled: true, announcement: { enabled: false, text: '', link: '' },
+  // Multi-X 10X promotion per game: 'auto' (detect from 10X results), 'on' or 'off'
+  multix_promo: { play_way: 'auto', pick3: 'auto', cash4: 'auto' },
 };
 let settingsPromise;
 export function getSettings() {

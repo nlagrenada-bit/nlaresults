@@ -254,7 +254,17 @@ button{font:inherit}
 .mx-machines{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:14.5px}
 .mx-machines th,.mx-machines td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
 .mx-machines th{font-size:13px;color:var(--ink-3);font-weight:700}
-.mx-machines td:not(:first-child),.mx-machines th:not(:first-child){text-align:right}
+.mx-machines td:nth-child(n+3),.mx-machines th:nth-child(n+3){text-align:right;white-space:nowrap}
+/* Phones: each ball becomes a small card with its odds labelled */
+@media (max-width:640px){
+  .mx-machines thead{display:none}
+  .mx-machines,.mx-machines tbody,.mx-machines tr,.mx-machines td{display:block;width:100%}
+  .mx-machines tr{padding:10px 2px;border-bottom:1px solid var(--line)}
+  .mx-machines td{border:0;padding:2px 0;text-align:left!important;white-space:normal!important}
+  .mx-machines td:first-child{font-size:17px}
+  .mx-machines td:nth-child(n+3){display:inline-block;width:auto;margin-right:18px;font-size:14px;color:var(--ink-3)}
+  .mx-machines td:nth-child(n+3)::before{content:attr(data-label) ": ";font-weight:700;color:var(--ink-2)}
+}
 .mxg-why{font-size:12.5px;color:var(--ink-3);line-height:1.35;flex:1 1 220px}
 
 /* Multi-X and Free Ticket: smaller balls right after the winning numbers */

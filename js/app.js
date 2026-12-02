@@ -214,22 +214,28 @@ function gameHistory(g) {
   if (HIST_REF !== ROWS) { HIST_BY = E.historyByGame(ROWS); HIST_REF = ROWS; }
   return HIST_BY[g] || [];
 }
-/** Promotion switch from js/config.js: multixPromo: true (all games) or ['play_way']. */
+/**
+ * Is the 10X promotion on for this game? In order: the Multi-X switch on the private
+ * settings page (on / off), then multixPromo in js/config.js, else undefined, which
+ * means detect it from a 10X result in the last 7 days.
+ */
 function promoSetting(game) {
+  const s = SETTINGS?.multix_promo?.[game];
+  if (s === 'on') return true;
+  if (s === 'off') return false;
   const v = C.multixPromo;
   if (v === true) return true;
   if (Array.isArray(v) && v.includes(game)) return true;
-  return undefined;   // not set: detect from recent 10X results
+  return undefined;
 }
 /** Multi-X advice for a predicted Play Way, Pick 3 or Cash 4 draw. Never shown on results. */
 function mxGuide(s, pred, compact) {
   if (!pred || !E.MULTIX_GAMES.includes(s.game)) return '';
   const a = E.multiXAdvice(gameHistory(s.game), s.game, { promo: promoSetting(s.game) });
   if (!a) return '';
-  const tip = `${a.reasons.join('. ')}. Each Multi-X ball is drawn at random, so past Multi-X results do not change these odds.`;
-  const chip = `<span class="mxg mxg-${a.verdict}" title="${esc(tip)}"><i aria-hidden="true">X</i>${esc(a.label)}</span>`;
+  const chip = `<span class="mxg mxg-${a.verdict}" title="${esc(a.tip)}"><i aria-hidden="true">X</i>${esc(a.label)}</span>`;
   if (compact) return `<div class="mxg-row">${chip}</div>`;
-  return `<div class="mxg-row">${chip}<span class="mxg-why">${esc(a.reasons.slice(1).join('. '))}.</span></div>`;
+  return `<div class="mxg-row">${chip}<span class="mxg-why">${esc(a.summary)}</span></div>`;
 }
 
 function slotRow(s, { nextAt: nx, compact = false } = {}) {
