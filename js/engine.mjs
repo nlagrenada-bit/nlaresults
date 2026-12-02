@@ -20,6 +20,11 @@
 //   5. Monte Carlo    seeded bootstrap: resample recent draws hundreds of times and
 //                     count how often each value comes out on top
 //
+// The final pick is drawn in proportion to the ensemble scores (probability
+// matching, see TUNE) rather than always taking the top score. Tests on every
+// game's history show fair, memoryless draws, so a fixed top pick only locked in
+// noise and repeated day after day; drawn picks follow the models and still move.
+//
 // Draws of the same game on the same day never repeat a prediction (Pick 3 and
 // Cash 4 never repeat it as a Mix either), so each draw covers different numbers.
 //
@@ -27,7 +32,7 @@
 // in past data; it cannot change the odds of any future draw. backtest() exists
 // so that claim can be checked against real results rather than taken on trust.
 
-export const MODEL_VERSION = 'ensemble-3.0';
+export const MODEL_VERSION = 'ensemble-4.0';
 
 const MON_SAT = [1, 2, 3, 4, 5, 6];
 const DAILY = ['mid_morning', 'midday', 'mid_afternoon', 'evening'];
@@ -220,6 +225,27 @@ function rankIdx(scores) {
 }
 
 /**
+ * Probability matching. Statistical tests on every game's history (2018 to 2026) show
+ * fair, memoryless draws: no model beats chance. Always taking the single top-scoring
+ * number therefore just locks in noise, and the same picks came back day after day.
+ * Instead each number is drawn in proportion to exp(score / T): numbers the models
+ * favour are picked more often, but picks move with every new result. The draw is
+ * seeded by the slot and the latest result, so every visitor sees the same numbers.
+ */
+export const TUNE = { T: 0.12 };
+const softWeights = (scores) => { const m = Math.max(...scores); return scores.map(v => Math.exp((v - m) / TUNE.T)); };
+function drawIndex(w, rand) {
+  let t = rand() * sum(w);
+  for (let i = 0; i < w.length; i++) { t -= w[i]; if (t <= 0) return i; }
+  return w.length - 1;
+}
+/** Draw k distinct indices with probability proportional to weights (Gumbel top-k). */
+function drawDistinct(scores, k, rand) {
+  return scores.map((v, i) => [v / TUNE.T - Math.log(-Math.log(Math.max(rand(), 1e-12))), i])
+    .sort((a, b) => b[0] - a[0]).slice(0, k).map(x => x[1]);
+}
+
+/**
  * Monte Carlo (bootstrap). Resample the recent draws with replacement many times
  * and count how often each value comes out on top. A value that leads in almost
  * every resample has a robust edge; one that leads only sometimes is noise.
@@ -301,7 +327,8 @@ export function predictSlot(history, game, date, period, avoid = []) {
       const hasPer = per.length >= 30;
 
       // 1. Frequency: all draws, this draw period, this weekday
-      const fA = dirichlet(all, K, G.lo), fP = dirichlet(per, K, G.lo), fD = dirichlet(day, K, G.lo);
+      // last ~5 months overall, ~5 months of this draw time and of this weekday
+      const fA = dirichlet(all.slice(-600), K, G.lo), fP = dirichlet(per.slice(-150), K, G.lo), fD = dirichlet(day.slice(-150), K, G.lo);
       const freq = fA.map((v, i) => (hasPer ? 0.5 : 0.85) * v + (hasPer ? 0.35 : 0) * fP[i] + 0.15 * fD[i]);
       // 2. Markov: k-step chain over every draw, plus the day-to-day chain of this draw period
       const markovAll = markov(all, K, G.lo, steps);
@@ -310,10 +337,10 @@ export function predictSlot(history, game, date, period, avoid = []) {
       const odAll = overdue(all, K, G.lo, K);
       const od = hasPer ? mix(odAll, overdue(per, K, G.lo, K), 0.5) : odAll;
       // 4. Recency: EWMA over every draw and over this draw period (similar horizon in days)
-      const rAll = ewma(all, K, G.lo, 0.97, 400);
-      const recency = hasPer ? mix(rAll, ewma(per, K, G.lo, 0.89, 120), 0.5) : rAll;
+      const rAll = ewma(all, K, G.lo, 0.93, 150);
+      const recency = hasPer ? mix(rAll, ewma(per, K, G.lo, 0.8, 40), 0.5) : rAll;
       // 5. Monte Carlo: bootstrap leader of this draw period's recent results
-      const monte = bootstrapLeader(hasPer ? per : all, K, G.lo, rand);
+      const monte = bootstrapLeader(hasPer ? per : all, K, G.lo, rand, 400, 120);
 
       const models = { freq, markov: mk, overdue: od, recency, monte };
       MODEL_KEYS.forEach((k, j) => modelTops[j].push(rankIdx(models[k])[0] + G.lo));
@@ -322,8 +349,8 @@ export function predictSlot(history, game, date, period, avoid = []) {
       scoreArr.push(s);
     }
 
-    // Choose the best combination that is not already given to an earlier draw today.
-    const pick = choosePositional(G, ranked, scoreArr, avoid);
+    // Draw the combination in proportion to the scores, never repeating an earlier draw today.
+    const pick = samplePositional(G, ranked, scoreArr, avoid, rand);
     const alternates = [];
     pick.forEach((idx, p) => {
       const alt = ranked[p].filter(i => i !== idx).slice(0, 2);
@@ -341,15 +368,15 @@ export function predictSlot(history, game, date, period, avoid = []) {
 
   // set games (Lotto, Super 6): choose G.pick distinct numbers
   const allSets = history.map(d => d.nums);
-  const flat = allSets.flat();
-  const daySets = sameDay.map(d => d.nums).flat();
+  const flat = allSets.slice(-150).flat();
+  const daySets = sameDay.slice(-60).map(d => d.nums).flat();
   const fA = dirichlet(flat, K, G.lo), fD = dirichlet(daySets, K, G.lo);
   const freq = fA.map((v, i) => 0.8 * v + 0.2 * fD[i]);
 
   // recency: EWMA of presence
   const rec = new Array(K).fill(1e-9);
-  for (let i = allSets.length - 1, age = 0; i >= Math.max(0, allSets.length - 300); i--, age++)
-    for (const n of allSets[i]) { const j = n - G.lo; if (j >= 0 && j < K) rec[j] += Math.pow(0.97, age); }
+  for (let i = allSets.length - 1, age = 0; i >= Math.max(0, allSets.length - 150); i--, age++)
+    for (const n of allSets[i]) { const j = n - G.lo; if (j >= 0 && j < K) rec[j] += Math.pow(0.93, age); }
   const recency = normalize(rec);
 
   // Markov: numbers that historically follow the numbers in the latest draw
@@ -369,16 +396,16 @@ export function predictSlot(history, game, date, period, avoid = []) {
   const od = lastSeen.map(li => Math.min((li < 0 ? allSets.length : allSets.length - 1 - li) / (K / G.pick), 3) / 3);
 
   // Monte Carlo: bootstrap of the recent draws, how often each number makes the top G.pick
-  const monte = bootstrapSet(allSets, K, G.lo, G.pick, rand);
+  const monte = bootstrapSet(allSets, K, G.lo, G.pick, rand, 300, 100);
 
   const models = { freq, markov: markovP, overdue: od, recency, monte };
   const s = ensemble(models);
-  let order = rankIdx(s);
-  let chosen = order.slice(0, G.pick);
-  // Same-day repeat guard (only matters if a set game ever gets more than one draw a day)
+  const order = rankIdx(s);
+  // Probability matching: draw G.pick distinct numbers in proportion to their scores
   const key = (a) => a.slice().sort((x, y) => x - y).join(',');
   const avoidKeys = new Set(avoid.map(key));
-  if (avoidKeys.has(key(chosen.map(i => i + G.lo)))) { chosen = [...order.slice(0, G.pick - 1), order[G.pick]]; }
+  let chosen = drawDistinct(s, G.pick, rand);
+  for (let t = 0; t < 30 && avoidKeys.has(key(chosen.map(i => i + G.lo))); t++) chosen = drawDistinct(s, G.pick, rand);
   const chosenSet = new Set(chosen);
   return {
     numbers: chosen.map(i => i + G.lo).sort((a, b) => a - b),
@@ -386,6 +413,22 @@ export function predictSlot(history, game, date, period, avoid = []) {
     score: Math.round(100 * sum(chosen.map(i => s[i])) / G.pick),
     models: Object.fromEntries(MODEL_KEYS.map(k => [k, rankIdx(models[k]).slice(0, G.pick).map(i => i + G.lo).sort((a, b) => a - b)])),
   };
+}
+
+/**
+ * Draw one value per position in proportion to exp(score / T). Single-number games skip
+ * numbers already given today; Pick 3 and Cash 4 skip any combination given earlier
+ * today in any order (so Mix bets differ too). Falls back to the best unused combination.
+ */
+function samplePositional(G, ranked, scoreArr, avoid, rand) {
+  const w = scoreArr.map(softWeights);
+  const keyOf = (idx) => G.pick === 1 ? String(idx[0] + G.lo) : idx.map(i => i + G.lo).sort((a, b) => a - b).join(',');
+  const used = new Set(avoid.map(a => G.pick === 1 ? String(a[0]) : a.slice().sort((x, y) => x - y).join(',')));
+  for (let t = 0; t < 60; t++) {
+    const idx = w.map(wp => drawIndex(wp, rand));
+    if (!used.has(keyOf(idx))) return idx;
+  }
+  return choosePositional(G, ranked, scoreArr, avoid);
 }
 
 /**
@@ -491,8 +534,8 @@ export function predictWeek(rows, fromDate = gdToday(), days = 6, fixed = {}) {
  */
 export const MULTIX_GAMES = ['play_way', 'pick3', 'cash4'];
 export const mxValue = (m) => m === 'FP' ? 1 : (parseInt(m, 10) || null);
-// Prediction score that marks the top third of picks for each game (ensemble-3.0).
-const MX_STRONG = { play_way: 61, pick3: 68, cash4: 67 };
+// Prediction score that marks the top third of picks for each game (ensemble-4.0).
+const MX_STRONG = { play_way: 47, pick3: 62, cash4: 62 };
 
 /**
  * @param {Array} history  chronological draws of this game before the slot (with .mx)

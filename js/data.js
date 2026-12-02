@@ -21,19 +21,29 @@ export function loadHistory() {
     catch (e) { console.warn('Bundled archive unavailable', e); }
     const maxDate = bundled.reduce((m, r) => r[0] > m ? r[0] : m, '2018-01-01');
 
-    const live = [];
-    try {
-      for (let page = 0; page < 40; page++) {
-        const { data, error } = await resultsDb.from('public_archive')
-          .select('draw_date,period,game,draw_number,numbers,multiplier,free_ticket_letter')
+    // Newer draws from the live archive. If the view lacks the Multi-X / Free Ticket
+    // columns the request fails, so try again without them rather than freezing the
+    // history at the bundled date (that froze predictions day after day).
+    const page = async (cols) => {
+      const out = [];
+      for (let p = 0; p < 40; p++) {
+        const { data, error } = await resultsDb.from('public_archive').select(cols)
           .gte('draw_date', maxDate)
-          .order('draw_date', { ascending: true })
-          .range(page * 1000, page * 1000 + 999);
+          .order('draw_date', { ascending: true }).order('draw_number', { ascending: true })
+          .range(p * 1000, p * 1000 + 999);
         if (error) throw error;
-        live.push(...data);
+        out.push(...data);
         if (data.length < 1000) break;
       }
-    } catch (e) { console.warn('Live archive top-up failed; using bundled data only', e); }
+      return out;
+    };
+    let live = [];
+    try { live = await page('draw_date,period,game,draw_number,numbers,multiplier,free_ticket_letter'); }
+    catch (e) {
+      console.warn('Live archive with Multi-X columns failed, retrying without them', e);
+      try { live = await page('draw_date,period,game,draw_number,numbers'); }
+      catch (e2) { console.warn('Live archive top-up failed; using bundled data only', e2); }
+    }
 
     rows = mergeRows(bundled, live);
     emit();

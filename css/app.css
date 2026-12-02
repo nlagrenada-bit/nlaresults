@@ -241,6 +241,8 @@ button{font:inherit}
 .sym img{width:30px;height:30px;object-fit:contain}
 .draw-nums{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
 .draw-extras{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stale{display:block;color:var(--red);margin-bottom:4px}
+
 /* Multi-X guide on predicted draws */
 .mxg-title{margin:22px 0 0;font-size:18px}
 .mxg-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}

@@ -311,9 +311,12 @@ function renderPredict() {
   const slots = day.slots.filter(s => predGame === 'all' || s.game === predGame);
   $('#predList').innerHTML = slots.map(s => slotRow(s, { nextAt: nx })).join('');
   const last = ROWS?.[ROWS.length - 1];
-  $('#predMeta').textContent = last
-    ? `Models trained on ${ROWS.length.toLocaleString()} draws, up to the ${GAMES[last.game].name} ${periodLabel(last.game, last.period).toLowerCase()} on ${longDate(last.date)}. Picks update after every new result.`
+  const stale = last && last.date < shiftDate(today(), -3);
+  $('#predMeta').innerHTML = last
+    ? (stale ? `<b class="stale">The latest results have not loaded, so these picks only use draws up to ${esc(longDate(last.date))}. Refresh the page, or check back shortly.</b> ` : '')
+      + esc(`Models trained on ${ROWS.length.toLocaleString()} draws, up to the ${GAMES[last.game].name} ${periodLabel(last.game, last.period).toLowerCase()} on ${longDate(last.date)}. Picks update after every new result.`)
     : '';
+  if (stale) console.warn('Prediction history is stale: last draw', last.date);
   renderTrackRecord();
 }
 
