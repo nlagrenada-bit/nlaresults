@@ -525,62 +525,69 @@ export function predictWeek(rows, fromDate = gdToday(), days = 6, fixed = {}) {
 /* ------------------------------------------------------------- Multi-X guide */
 
 /**
- * Multi-X is a paid add-on for Play Way, Pick 3 and Cash 4: it doubles the stake
- * and multiplies any prize by the multiplier drawn (3X, 5X, 7X, sometimes 2X or a
- * 10X promotion), or gives a free ticket (FP). Counting FP as 1x, the long-run
- * average multiplier is about 2.0x, the same as the extra cost, so Multi-X is
- * roughly break-even over time. multiXAdvice() tells a player when it has been
- * paying better than that at this draw time, and when their pick is strongest.
+ * Multi-X (Play Way, Pick 3, Cash 4) doubles the stake. Its multiplier is drawn from a
+ * ball machine with a fixed set of balls, so the odds are exact and past Multi-X results
+ * cannot change them (the archive since 2025 matches these machines, chi-square p 0.41
+ * and 0.60). Free Play (FP) pays the prize unmultiplied and gives a free ticket for the
+ * next draw of the same game.
  */
 export const MULTIX_GAMES = ['play_way', 'pick3', 'cash4'];
+export const MULTIX_MACHINES = {
+  normal: { label: 'Normal Multi-X', balls: { '3X': 2, '5X': 1, '7X': 1, FP: 10 } },
+  promo: { label: '10X Promotion', balls: { '3X': 1, '5X': 1, '7X': 1, '10X': 1, FP: 14 } },
+};
 export const mxValue = (m) => m === 'FP' ? 1 : (parseInt(m, 10) || null);
-// Prediction score that marks the top third of picks for each game (ensemble-4.0).
-const MX_STRONG = { play_way: 47, pick3: 62, cash4: 62 };
+
+/** Exact odds and value of one Multi-X machine. */
+export function multiXOdds(machine = 'normal') {
+  const b = MULTIX_MACHINES[machine].balls;
+  const total = sum(Object.values(b));
+  const p = Object.fromEntries(Object.entries(b).map(([k, n]) => [k, n / total]));
+  const avg = sum(Object.entries(b).map(([k, n]) => mxValue(k) * n)) / total;
+  return {
+    machine, label: MULTIX_MACHINES[machine].label, total, p,
+    avg,                         // average prize multiplier (FP counts as 1x)
+    freeTicket: p.FP,            // chance of a free ticket for the next draw
+    cashChance: 1 - p.FP,        // chance the prize is multiplied (3X or better)
+    // value per dollar against a plain ticket, counting a free ticket as one plain ticket
+    valuePerDollar: (avg + p.FP) / 2,
+  };
+}
+
+/** Is the 10X promotion machine in use for this game? A 10X result in the last 7 days says yes. */
+export function multiXPromoActive(history) {
+  const last = history[history.length - 1];
+  if (!last) return false;
+  const since = addDays(last.date, -7);
+  for (let i = history.length - 1; i >= 0 && history[i].date >= since; i--) if (history[i].mx === '10X') return true;
+  return false;
+}
 
 /**
- * @param {Array} history  chronological draws of this game before the slot (with .mx)
+ * Multi-X guide for one predicted draw.
+ * @param {Array} history  chronological draws of this game (with .mx)
  * @param {string} game
- * @param {string} period
- * @param {number|null} predScore  model score of the prediction for this slot
- * @returns {{verdict:'add'|'maybe'|'skip', label:string, points:number, avg:number,
- *            rate3:number, since:number, gap:number, promo:boolean, strong:boolean,
- *            reasons:string[], sample:number}|null}
+ * @param {object} [opts]  { promo: true | false } forces the machine (site setting); otherwise detected
+ * @returns {{verdict:'promo'|'normal', label:string, odds:object, reasons:string[], detected:boolean}|null}
  */
-export function multiXAdvice(history, game, period, predScore = null) {
+export function multiXAdvice(history, game, opts = {}) {
   if (!MULTIX_GAMES.includes(game)) return null;
-  const all = history.filter(d => d.mx && mxValue(d.mx));
-  if (all.length < 60) return null;
-  const per = all.filter(d => d.period === period);
-  const src = per.length >= 60 ? per : all;
-  const recent = src.slice(-90);                       // about the last 3 months of this draw time
-  const vals = recent.map(d => mxValue(d.mx));
-  const avg = sum(vals) / vals.length;
-  const rate3 = vals.filter(v => v >= 3).length / vals.length;
-
-  // How long since this draw time paid 5X or better, against its usual gap
-  let lastBig = -1;
-  src.forEach((d, i) => { if (mxValue(d.mx) >= 5) lastBig = i; });
-  const bigCount = src.filter(d => mxValue(d.mx) >= 5).length;
-  const since = lastBig < 0 ? src.length : src.length - 1 - lastBig;
-  const gap = bigCount ? src.length / bigCount : src.length;
-
-  // Promotion: 10X (or 2X) results appearing in the last two weeks of this game
-  const lastDate = all[all.length - 1].date;
-  const promo = all.some(d => d.date >= addDays(lastDate, -14) && (mxValue(d.mx) >= 10 || d.mx === '2X'));
-  const strong = predScore != null && predScore >= (MX_STRONG[game] ?? 100);
-
-  const reasons = [];
-  let points = 0;
-  if (avg >= 2.0) { points++; reasons.push(`Multi-X has averaged ${avg.toFixed(1)}x at this draw time lately, covering its 2x cost`); }
-  else reasons.push(`Multi-X has averaged ${avg.toFixed(1)}x at this draw time lately, under its 2x cost`);
-  if (since >= 1.5 * gap) { points++; reasons.push(`5X or better is running late here (${since} draws since the last, usually about ${Math.round(gap)})`); }
-  if (promo) { points++; reasons.push('A Multi-X promotion looks active (10X or 2X results in the last two weeks)'); }
-  if (strong) { points++; reasons.push('This is one of the stronger picks for this game'); }
-
-  const verdict = points >= 2 ? 'add' : points === 1 ? 'maybe' : 'skip';
-  const label = verdict === 'add' ? 'Add Multi-X' : verdict === 'maybe' ? 'Multi-X optional' : 'Skip Multi-X';
-  return { verdict, label, points, avg: +avg.toFixed(2), rate3: +rate3.toFixed(3), since, gap: +gap.toFixed(1),
-           promo, strong, reasons, sample: recent.length };
+  const detected = multiXPromoActive(history);
+  const promo = typeof opts.promo === 'boolean' ? opts.promo : detected;
+  const o = multiXOdds(promo ? 'promo' : 'normal');
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  const balls = Object.entries(o.p).map(([k, v]) => `${k === 'FP' ? 'Free Play' : k} ${pct(v)}`).join(', ');
+  const reasons = [
+    `${o.label} machine (${o.total} balls): ${balls}`,
+    `It pays ${o.avg.toFixed(2)}x on average for double the stake, plus a free ticket ${pct(o.freeTicket)} of the time`,
+    `That is about ${pct(o.valuePerDollar - 1)} more value per dollar than a plain ticket`,
+  ];
+  if (promo) reasons.push('The 10X promotion is on, the best time to add Multi-X');
+  return {
+    verdict: promo ? 'promo' : 'normal',
+    label: promo ? 'Add Multi-X: 10X promo on' : 'Multi-X: good value',
+    odds: o, reasons, detected,
+  };
 }
 
 /* --------------------------------------------------------- scoring/backtest */

@@ -214,15 +214,22 @@ function gameHistory(g) {
   if (HIST_REF !== ROWS) { HIST_BY = E.historyByGame(ROWS); HIST_REF = ROWS; }
   return HIST_BY[g] || [];
 }
+/** Promotion switch from js/config.js: multixPromo: true (all games) or ['play_way']. */
+function promoSetting(game) {
+  const v = C.multixPromo;
+  if (v === true) return true;
+  if (Array.isArray(v) && v.includes(game)) return true;
+  return undefined;   // not set: detect from recent 10X results
+}
 /** Multi-X advice for a predicted Play Way, Pick 3 or Cash 4 draw. Never shown on results. */
 function mxGuide(s, pred, compact) {
   if (!pred || !E.MULTIX_GAMES.includes(s.game)) return '';
-  const a = E.multiXAdvice(gameHistory(s.game), s.game, s.period, pred.score);
+  const a = E.multiXAdvice(gameHistory(s.game), s.game, { promo: promoSetting(s.game) });
   if (!a) return '';
-  const tip = `${a.reasons.join('. ')}. Multi-X results are random and over time pay back about what they cost.`;
+  const tip = `${a.reasons.join('. ')}. Each Multi-X ball is drawn at random, so past Multi-X results do not change these odds.`;
   const chip = `<span class="mxg mxg-${a.verdict}" title="${esc(tip)}"><i aria-hidden="true">X</i>${esc(a.label)}</span>`;
   if (compact) return `<div class="mxg-row">${chip}</div>`;
-  return `<div class="mxg-row">${chip}<span class="mxg-why">${esc(a.reasons.join('. '))}.</span></div>`;
+  return `<div class="mxg-row">${chip}<span class="mxg-why">${esc(a.reasons.slice(1).join('. '))}.</span></div>`;
 }
 
 function slotRow(s, { nextAt: nx, compact = false } = {}) {

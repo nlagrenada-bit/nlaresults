@@ -28,4 +28,9 @@ window.SIL_CONFIG = {
 
   // 4) Android app download offered to Android visitors.
   androidApk: '/app/spicy-numbers.apk',
+
+  // Optional: mark a Multi-X 10X promotion as running, so the guide says so from the
+  // first draw. true = all Multi-X games, or a list such as ['play_way'].
+  // Leave it out (or null) to detect the promotion from recent 10X results.
+  multixPromo: null,
 };
