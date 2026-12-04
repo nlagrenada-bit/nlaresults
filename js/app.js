@@ -238,6 +238,18 @@ function mxGuide(s, pred, compact) {
   return `<div class="mxg-row">${chip}<span class="mxg-why">${esc(a.summary)}</span></div>`;
 }
 
+// "Box 24-Way, EC$200" style label for a winning bet (amount per EC$1, as on the NLA prize chart)
+function betLabel(w) {
+  return w.prize != null ? `${w.bet}, EC$${w.prize.toLocaleString()} per EC$1` : w.bet;
+}
+// "3 of 4 digits (2 in place, 1 mixed)"
+function digitsLine(r, G) {
+  const parts = [];
+  if (r.inPlace) parts.push(`${r.inPlace} in place`);
+  if (r.moved) parts.push(`${r.moved} mixed`);
+  return `${r.anyOrder} of ${G.pick} digits${parts.length ? ` (${parts.join(', ')})` : ''}`;
+}
+
 function slotRow(s, { nextAt: nx, compact = false } = {}) {
   const G = GAMES[s.game];
   const actual = resultFor(s);
@@ -250,26 +262,25 @@ function slotRow(s, { nextAt: nx, compact = false } = {}) {
     const r = pred ? E.scorePrediction(s.game, pred.numbers, actual.nums) : null;
     const hitSet = pred ? (G.kind === 'positional' ? null : new Set(pred.numbers)) : null;
     // Gold ring on predicted balls that match, green ring on drawn balls that match
-    const hitCls = (n, i) => !pred ? '' : (G.kind === 'positional' ? (pred.numbers[i] === n ? 'hit' : '') : (hitSet.has(n) ? 'hit' : ''));
-    const predHitCls = (n, i) => !r ? '' : (G.kind === 'positional' ? (pred.numbers[i] === actual.nums[i] ? 'hit-gold' : '') : (new Set(actual.nums).has(n) ? 'hit-gold' : ''));
+    // Green ring: right digit in the right place. Dashed gold ring: right digit, other place (counts for a Mix).
+    const mark = m => m === 'exact' ? 'hit' : m === 'mix' ? 'hit-mix' : '';
+    const hitCls = (n, i) => !pred ? '' : (G.kind === 'positional' ? (r.marksAct ? mark(r.marksAct[i]) : (pred.numbers[i] === n ? 'hit' : '')) : (hitSet.has(n) ? 'hit' : ''));
+    const predHitCls = (n, i) => !r ? '' : (G.kind === 'positional' ? (r.marksPred ? mark(r.marksPred[i]).replace(/^hit$/, 'hit-gold') : (pred.numbers[i] === actual.nums[i] ? 'hit-gold' : '')) : (new Set(actual.nums).has(n) ? 'hit-gold' : ''));
     let betBadges = '';
+    const won = r ? E.winningBets(s.game, r) : [];
     if (r && G.pick > 1 && G.kind === 'positional' && !compact) {
-      const badges = [];
-      if (r.exact) badges.push('<span class="badge ok">In-Line</span>');
-      if (r.mixMatch && !r.exact) badges.push(`<span class="badge ok">${r.mixWays}-Way Mix</span>`);
-      if (r.exact && r.mixMatch) badges.push(`<span class="badge ok">Back Up</span>`);
-      if (r.frontPair) badges.push('<span class="badge ok">Front Pair</span>');
-      if (r.backPair) badges.push('<span class="badge ok">Back Pair</span>');
-      if (G.pick === 4 && r.first3) badges.push('<span class="badge ok">First 3</span>');
-      if (G.pick === 4 && r.last3) badges.push('<span class="badge ok">Last 3</span>');
-      if (!badges.length && r.hits > 0) badges.push(`<span class="badge miss">${r.hits} position${r.hits > 1 ? 's' : ''}</span>`);
+      const badges = won.map(w => `<span class="badge ok">${esc(betLabel(w))}</span>`);
+      if (!won.length && r.anyOrder >= 2) badges.push(`<span class="badge mix">${digitsLine(r, G)}</span>`);
+      else if (!won.length && r.hits > 0) badges.push(`<span class="badge miss">${r.hits} in place</span>`);
       if (badges.length) betBadges = `<div class="bet-badges">${badges.join('')}</div>`;
     }
     middle = `<div class="vs"><div class="row"><span class="lab">Drawn</span><span class="balls">${balls(s.game, actual.nums, 'sm', hitCls)}${extraBalls(actual)}</span></div>
       ${pred && !compact ? `<div class="row"><span class="lab">Predicted</span><span class="balls">${balls(s.game, pred.numbers, 'xs', predHitCls)}</span></div>${betBadges}` : ''}</div>`;
     if (!r) right = '<span class="chip">Drawn</span>';
     else if (r.exact) right = '<span class="chip ok">Exact match</span>';
-    else if (r.box) right = `<span class="chip gold">${r.mixWays}-Way Mix</span>`;
+    else if (r.box) right = `<span class="chip gold">Mix win (${r.mixWays}-Way)</span>`;
+    else if (won.length) right = `<span class="chip gold">${esc(won[0].bet)} win</span>`;
+    else if (G.kind === 'positional' && G.pick > 1) right = `<span>${r.anyOrder ? digitsLine(r, G) : 'No digits matched'}</span>`;
     else if (G.pick === 1) right = '<span>No match</span>';
     else right = `<span>${r.hits} of ${G.pick} ${G.kind === 'positional' ? 'positions' : 'numbers'} matched</span>`;
   } else if (pred) {
@@ -363,6 +374,9 @@ async function renderTrackRecord() {
     host.innerHTML = trackTable(report.map(r => ({
       g: r.game, n: r.tested, hits: r.hitsPerDraw, exact: Math.round(r.exactRate * r.tested),
       bHits: r.baselineHitsPerDraw, bExact: r.baselineExactRate * r.tested,
+      mix: GAMES[r.game].kind === 'positional' && GAMES[r.game].pick > 1 ? r.boxWins : null,
+      near: GAMES[r.game].kind === 'positional' && GAMES[r.game].pick > 1 ? r.nearMix : null,
+      prize: GAMES[r.game].kind === 'positional' && GAMES[r.game].pick > 1 ? r.prizeWins : null,
     })), 'Backtest: for each of the last 120 draws of every game, the models were trained only on earlier draws, then compared with what was drawn.');
   } catch { host.innerHTML = '<p class="note">The track record could not be calculated on this device.</p>'; }
 }
@@ -370,10 +384,10 @@ function trackTable(rows, caption) {
   const f = (v) => v.toFixed(v < 0.1 ? 3 : 2);
   return `<table class="heat" style="border-spacing:0;min-width:560px">
     <caption class="note" style="text-align:left;caption-side:bottom;padding-top:10px">${esc(caption)} Matching chance means you would do as well picking at random.</caption>
-    <thead><tr><th scope="col" style="text-align:left">Game</th><th scope="col">Draws checked</th><th scope="col">Numbers matched per draw</th><th scope="col">Pure chance</th><th scope="col">Exact wins</th><th scope="col">Chance expects</th></tr></thead>
+    <thead><tr><th scope="col" style="text-align:left">Game</th><th scope="col">Draws checked</th><th scope="col">Numbers matched per draw</th><th scope="col">Pure chance</th><th scope="col">Exact wins</th><th scope="col">Chance expects</th>${rows.some(r => r.mix != null) ? '<th scope="col">Mix wins</th><th scope="col">Any prize</th><th scope="col">Missed a Mix by one</th>' : ''}</tr></thead>
     <tbody>${rows.map(r => `<tr style="border-top:1px solid var(--line-soft)">
       <th scope="row"><span class="game-tag g-${r.g}">${esc(GAMES[r.g].name)}</span></th>
-      <td>${r.n}</td><td>${f(r.hits)}</td><td>${f(r.bHits)}</td><td>${r.exact}</td><td>${r.bExact < 1 ? r.bExact.toFixed(2) : r.bExact.toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
+      <td>${r.n}</td><td>${f(r.hits)}</td><td>${f(r.bHits)}</td><td>${r.exact}</td><td>${r.bExact < 1 ? r.bExact.toFixed(2) : r.bExact.toFixed(1)}</td>${rows.some(x => x.mix != null) ? `<td>${r.mix ?? ''}</td><td>${r.prize ?? ''}</td><td>${r.near ?? ''}</td>` : ''}</tr>`).join('')}</tbody></table>`;
 }
 
 /* ================================================================ results */
@@ -581,19 +595,14 @@ async function runCheck() {
   function scoreMatch(drawNums, label, dateStr, period, row = null) {
     if (G.kind === 'positional') {
       const r = E.scorePrediction(game, nums, drawNums);
-      const straight = r.exact;
-      const box = r.box || r.mixMatch;
-      const wins = [];
-      if (straight) wins.push('In-Line');
-      if (box && !straight) wins.push(`${r.mixWays}-Way Mix`);
-      if (straight && box) wins.push('Back Up');
-      if (G.pick >= 3 && r.frontPair) wins.push('Front Pair');
-      if (G.pick >= 3 && r.backPair) wins.push('Back Pair');
-      if (G.pick === 4 && r.first3) wins.push('First 3');
-      if (G.pick === 4 && r.last3) wins.push('Last 3');
-      if (wins.length) {
-        matches.push({ row, nums: drawNums, label: wins.join(', '), tag: label, dateStr, period, hit: (n, i) => straight || nums.includes(n) ? 'hit' : '', priority: straight ? 10 : box ? 8 : 5 });
-      } else if (G.pick > 1 && r.hits >= G.pick - 1) {
+      const straight = r.exact, box = r.box;
+      const won = E.winningBets(game, r);
+      const hit = (n, i) => r.marksAct ? (r.marksAct[i] === 'exact' ? 'hit' : r.marksAct[i] === 'mix' ? 'hit-mix' : '') : '';
+      if (won.length) {
+        matches.push({ row, nums: drawNums, label: won.map(betLabel).join('. '), tag: label, dateStr, period, hit, priority: straight ? 10 : box ? 8 : 5 });
+      } else if (G.pick > 1 && r.anyOrder >= G.pick - 1) {
+        // close: all but one digit right, in any order (no prize, but shows how near a Mix it was)
+        matches.push({ row, nums: drawNums, label: `Close: ${digitsLine(r, G)}, no prize`, tag: label, dateStr, period, hit, priority: 2, close: true });
         near++;
       }
     } else {
@@ -631,9 +640,11 @@ async function runCheck() {
   const srcLabel = source === 'both' ? 'results and predictions' : source;
   const perLabel = periodFilter ? `, ${periodFilter} draws` : '';
   out.innerHTML = `
-    <p><b>${matches.length ? `${matches.length} match${matches.length > 1 ? 'es' : ''}` : 'No matches'}</b> for
+    <p><b>${(() => { const c = matches.filter(m => m.close).length, w = matches.length - c;
+      return matches.length ? [w ? `${w} match${w > 1 ? 'es' : ''}` : '', c ? `${c} close (Mix missed by one digit)` : ''].filter(Boolean).join(', ') : 'No matches'; })()}</b> for
       <span class="balls" style="display:inline-flex;vertical-align:middle">${balls(game, nums, 'xs')}</span> in ${esc(G.name)}, ${esc(span)}${esc(perLabel)} (${checkedCount.toLocaleString()} ${esc(srcLabel)} checked).
-      ${near ? `${near} more missed by one digit.` : ''}</p>
+</p>
+    <p class="note">Green ring: right digit in the right place. Dashed gold ring: right digit in another place, which counts towards a Mix (Box) win.</p>
     ${matches.slice(0, 80).map(m => `<div class="match"><span class="when"><b>${esc(m.label)}</b><br><span class="chip ${m.tag === 'Prediction' ? 'gold' : ''} xs">${esc(m.tag)}</span> ${esc(longDate(m.dateStr))}, ${esc(periodLabel(game, m.period))}</span>
       <span class="balls">${balls(game, m.nums, 'sm', m.hit)}${m.row ? extraBalls(m.row) : ''}</span></div>`).join('')}
     <p class="note">${source === 'predictions' ? 'Predictions are statistical estimates and do not guarantee a win.' : 'Always confirm a win with an authorised lottery agent before relying on it.'}</p>

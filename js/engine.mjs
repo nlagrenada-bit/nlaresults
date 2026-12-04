@@ -641,6 +641,64 @@ export function backHits(predicted, actual) {
 }
 
 /**
+ * Digit-by-digit comparison for Pick 3 / Cash 4.
+ * marksPred[i] / marksAct[i]: 'exact' (right digit, right place), 'mix' (right digit, other place) or ''.
+ * A repeated digit counts only as often as it appears in both (1-1-2-3 against 1-2-2-9 shares one 1 and one 2).
+ */
+export function digitMatch(predicted, actual) {
+  const n = predicted.length;
+  const marksPred = Array(n).fill(''), marksAct = Array(n).fill('');
+  const left = new Map();
+  for (let i = 0; i < n; i++) {
+    if (predicted[i] === actual[i]) { marksPred[i] = marksAct[i] = 'exact'; }
+    else left.set(actual[i], (left.get(actual[i]) || 0) + 1);
+  }
+  let moved = 0;
+  for (let i = 0; i < n; i++) {
+    if (marksPred[i]) continue;
+    const c = left.get(predicted[i]) || 0;
+    if (c > 0) { left.set(predicted[i], c - 1); marksPred[i] = 'mix'; moved++; }
+  }
+  // mark the drawn digits that were matched out of place
+  const used = new Map();
+  for (let i = 0; i < n; i++) if (marksPred[i] === 'mix') used.set(predicted[i], (used.get(predicted[i]) || 0) + 1);
+  for (let i = 0; i < n; i++) {
+    if (marksAct[i]) continue;
+    const c = used.get(actual[i]) || 0;
+    if (c > 0) { used.set(actual[i], c - 1); marksAct[i] = 'mix'; }
+  }
+  const exactCount = marksPred.filter(m => m === 'exact').length;
+  return { inPlace: exactCount, moved, anyOrder: exactCount + moved, marksPred, marksAct };
+}
+
+/**
+ * NLA fixed-odds prizes per EC$1 wager (multiply by the wager; Multi-X multiplies again).
+ * Only the amounts the NLA prize chart states are listed; other box sizes show without an amount.
+ */
+export const PRIZES = {
+  pick3: { 'In-Line': 550, 'Box 6-Way': 90, 'Front Pair': 55, 'Back Pair': 55, 'Split Pair': 55 },
+  cash4: { 'In-Line': 5000, 'First 3': 500, 'Last 3': 500, 'Box 24-Way': 200 },
+};
+
+/** The prize bets a pick would have won, best first: [{ bet, prize (EC$ per EC$1 or null) }]. */
+export function winningBets(game, r) {
+  const out = [], P = PRIZES[game] || {};
+  if (!r || !GAMES[game] || GAMES[game].kind !== 'positional' || GAMES[game].pick < 3) return out;
+  const add = (bet, key) => out.push({ bet, prize: P[key || bet] ?? null });
+  if (r.exact) add('In-Line');
+  if (r.box) add(`Box ${r.mixWays}-Way`);
+  if (game === 'cash4') {
+    if (r.first3 && !r.exact) add('First 3');
+    if (r.last3 && !r.exact) add('Last 3');
+  } else {
+    if (r.frontPair && !r.exact) add('Front Pair');
+    if (r.backPair && !r.exact) add('Back Pair');
+    if (r.splitPair && !r.exact) add('Split Pair');
+  }
+  return out;
+}
+
+/**
  * How a prediction did against an actual result.
  * Returns hits, exact, box, plus for positional multi-digit games:
  *   mixMatch  - same digits any order (box match)
@@ -651,6 +709,10 @@ export function backHits(predicted, actual) {
  *   backPair  - true if last 2 digits match in order (Pick 3 / Cash 4)
  *   first3    - true if first 3 digits match in order (Cash 4 only)
  *   last3     - true if last 3 digits match in order (Cash 4 only)
+ *   splitPair - true if first and last digits match in place (Pick 3)
+ *   anyOrder  - digits right in any order (repeats counted once per match)
+ *   moved     - digits right but in another place
+ *   marksPred / marksAct - per-ball 'exact' | 'mix' | ''
  */
 export function scorePrediction(game, predicted, actual) {
   const G = GAMES[game];
@@ -667,6 +729,8 @@ export function scorePrediction(game, predicted, actual) {
       result.back = backHits(predicted, actual);
       result.frontPair = result.front >= 2;
       result.backPair = result.back >= 2;
+      if (G.pick === 3) result.splitPair = predicted[0] === actual[0] && predicted[2] === actual[2];
+      Object.assign(result, digitMatch(predicted, actual));
       if (G.pick === 4) {
         result.first3 = predicted[0] === actual[0] && predicted[1] === actual[1] && predicted[2] === actual[2];
         result.last3 = predicted[1] === actual[1] && predicted[2] === actual[2] && predicted[3] === actual[3];
@@ -693,13 +757,15 @@ export function baseline(game) {
 export function backtest(rows, game, n = 200) {
   const hist = historyByGame(rows)[game];
   const start = Math.max(60, hist.length - n);
-  let tested = 0, hits = 0, exact = 0, box = 0, altHits = 0;
+  let tested = 0, hits = 0, exact = 0, box = 0, altHits = 0, anyOrder = 0, nearMix = 0, prizeWins = 0;
   for (let i = start; i < hist.length; i++) {
     const target = hist[i];
     const p = predictSlot(hist.slice(0, i), game, target.date, target.period);
     if (!p) continue;
     const r = scorePrediction(game, p.numbers, target.nums);
     tested++; hits += r.hits; exact += r.exact ? 1 : 0; box += r.box ? 1 : 0;
+    if (r.anyOrder != null) { anyOrder += r.anyOrder; if (!r.box && r.anyOrder === GAMES[game].pick - 1) nearMix++; }
+    if (winningBets(game, r).length) prizeWins++;
     if (GAMES[game].pick === 1 && (r.hits || p.alternates.includes(target.nums[0]))) altHits++;
   }
   const b = baseline(game);
@@ -708,6 +774,8 @@ export function backtest(rows, game, n = 200) {
     hitsPerDraw: tested ? hits / tested : 0,
     exactRate: tested ? exact / tested : 0,
     boxRate: tested ? box / tested : 0,
+    boxWins: box, nearMix, prizeWins,
+    anyOrderPerDraw: tested ? anyOrder / tested : 0,
     top3Rate: GAMES[game].pick === 1 && tested ? altHits / tested : null,
     baselineHitsPerDraw: b.hitsPerDraw,
     baselineExactRate: b.exactRate,
