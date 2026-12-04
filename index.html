@@ -313,16 +313,31 @@
         <label class="tk-check"><input type="checkbox" id="tkMx"> Multi-X was played on this ticket</label>
         <span id="tkMxBallWrap" class="tk-mxball" hidden>Multi-X ball drawn: <select id="tkMxBall"><option value="">(tell us)</option><option>FP</option><option>3X</option><option>5X</option><option>7X</option><option>10X</option></select></span>
       </div>
-      <h2 class="tk-h2">Your plays</h2>
+      <h2 class="tk-h2">Enter your winning number</h2>
       <div id="tkPlays"></div>
-      <button type="button" class="btn line sm" id="tkAdd">+ Add another play</button>
+      <button type="button" class="btn line sm" id="tkAdd">+ Add another winning number</button>
       <div class="tk-actions"><button type="submit" class="btn red">Work out my payout</button><button type="reset" class="btn plain sm" id="tkReset">Clear</button></div>
     </form>
     <div id="tkOut" aria-live="polite"></div>
     <p class="note" style="margin-top:14px"><b>This is a guide only.</b> Always confirm a win with an authorised NLA agent, or by checking your ticket at a terminal. Spicy Numbers is an independent player site, not the NLA. Prizes follow the official NLA prize charts.</p>
-    <div class="panel panel-pad" style="margin-top:14px">
-      <h3 class="mxg-title" style="margin-top:0">Coming later: scan your ticket</h3>
-      <p style="margin:6px 0 0">Every ticket has a barcode at the bottom. A later version of the app will let you scan it with your phone and pull the whole ticket straight from the NLA Abrazo system, so you will not have to type anything in. That needs the NLA to switch on a ticket lookup for the app, so it is not ready yet.</p>
+
+    <div class="panel panel-pad" id="tkCalc" style="margin-top:14px">
+      <h2 class="tk-h2" style="margin-top:0">What could I win?</h2>
+      <p style="margin:0 0 12px;color:var(--ink-2)">See what a bet would pay, or how much to play to reach a prize. For example, how much Cash 4 is needed to win EC$58,000. Lotto and Super 6 are not here, because their prizes are set tiers or a jackpot, not based on how much you play.</p>
+      <div class="tk-grid">
+        <div class="field"><label for="pcGame">Game</label><select id="pcGame"></select></div>
+        <div class="field"><label for="pcType">Play type</label><select id="pcType"></select></div>
+      </div>
+      <div class="tk-grid">
+        <div class="field" id="pcMultWrap" hidden><label for="pcMult">Printed multiplier (5 to 250)</label><input id="pcMult" inputmode="numeric" autocomplete="off" placeholder="e.g. 50"></div>
+        <div class="field" id="pcMxWrap"><label for="pcMx">Multi-X (optional)</label><select id="pcMx"><option value="1">No Multi-X</option><option value="3">With Multi-X 3X</option><option value="5">With Multi-X 5X</option><option value="7">With Multi-X 7X</option><option value="10">With Multi-X 10X</option></select></div>
+      </div>
+      <div class="tk-grid">
+        <div class="field"><label for="pcStake">If I play (EC$)</label><input id="pcStake" inputmode="decimal" autocomplete="off" placeholder="e.g. 5"></div>
+        <div class="field"><label for="pcTarget">To win (EC$)</label><input id="pcTarget" inputmode="decimal" autocomplete="off" placeholder="e.g. 58000"></div>
+      </div>
+      <div id="pcOut" class="tk-calc-out" aria-live="polite"></div>
+      <p class="note" id="pcNote" style="margin-top:4px"></p>
     </div>
   </div>
 </section>

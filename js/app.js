@@ -823,6 +823,7 @@ function renderTicket() {
     $('#tkForm').onsubmit = (e) => { e.preventDefault(); runTicket(); };
     $('#tkReset').onclick = () => setTimeout(() => { TK.drawKey = null; $('#tkDrawNo').value = ''; resetPlays(); fillDraws(); showDraw(); $('#tkOut').innerHTML = ''; }, 0);
   }
+  pcInit();
   const start = () => { fillDraws(); if ($('#tkPlays').children.length === 0) resetPlays(); showDraw(); };
   ROWS ? start() : onHistory(() => setTimeout(start, 0));
 }
@@ -916,6 +917,59 @@ function runTicket() {
     (notes.length ? `<p class="tk-note2" style="margin-top:10px">${notes.map(esc).join(' ')}</p>` : '') +
     (problems.length ? `<div class="tk-msg">${problems.map(esc).join('<br>')}</div>` : '');
   track('ticket_check', { game, plays: results.length, won: total > 0 });
+}
+
+/* ---- "What could I win?" prize / stake calculator (fixed-odds games) ---- */
+// [label, prize per EC$1]. Cash Pop's prize is the multiplier printed on the ticket.
+const PAYOUT_OPTIONS = {
+  play_way: [['Play Way, your number drawn', 24]],
+  pick3: [['In-Line, exact order', 550], ['Mix, 3 different digits (6-Way)', 90], ['Mix, a pair (3-Way)', 180], ['Front, Split or Back Pair', 55]],
+  cash4: [['In-Line, exact order', 5000], ['First 3 or Last 3', 500], ['Mix, 4 different digits (24-Way)', 200], ['Mix, one pair (12-Way)', 400], ['Mix, two pairs (6-Way)', 800], ['Mix, three the same (4-Way)', 1200]],
+  cash_pop: [['Cash Pop, your number drawn', 0]],
+};
+const PC_GAMES = ['play_way', 'pick3', 'cash4', 'cash_pop'];
+const MAX_PLAY = 10; // EC$ most games take per play line
+
+function pcInit() {
+  const g = $('#pcGame');
+  if (g.dataset.ready) return;
+  g.dataset.ready = '1';
+  g.innerHTML = PC_GAMES.map(k => `<option value="${k}">${esc(GAMES[k].name)}</option>`).join('');
+  g.value = 'cash4';
+  const fillTypes = () => {
+    const game = g.value, mx = ['play_way', 'pick3', 'cash4'].includes(game);
+    $('#pcType').innerHTML = PAYOUT_OPTIONS[game].map(([t, per]) => `<option value="${per}">${esc(t)}</option>`).join('');
+    $('#pcMultWrap').hidden = game !== 'cash_pop';
+    $('#pcMxWrap').hidden = !mx;
+    $('#pcType').closest('.field').hidden = game === 'cash_pop';
+    pcCompute();
+  };
+  g.onchange = fillTypes;
+  ['#pcType', '#pcMult', '#pcMx', '#pcStake', '#pcTarget'].forEach(sel => {
+    const el = $(sel); if (el) { el.oninput = pcCompute; el.onchange = pcCompute; }
+  });
+  fillTypes();
+}
+
+function pcCompute() {
+  const game = $('#pcGame').value, out = $('#pcOut'), note = $('#pcNote');
+  const per = game === 'cash_pop' ? (parseFloat($('#pcMult').value) || 0) : Number($('#pcType').value);
+  const mxMult = ['play_way', 'pick3', 'cash4'].includes(game) ? (parseInt($('#pcMx').value, 10) || 1) : 1;
+  const perEff = per * mxMult;
+  const stake = parseFloat($('#pcStake').value);
+  const target = parseFloat($('#pcTarget').value);
+  const mxTxt = mxMult > 1 ? ` (with Multi-X ${mxMult}X)` : '';
+  const lines = [];
+  if (game === 'cash_pop' && !per) { out.innerHTML = '<p>Enter the multiplier printed on your Cash Pop ticket (5 to 250).</p>'; note.textContent = ''; return; }
+  if (stake > 0) lines.push(`An EC$${(+stake).toLocaleString()} play would win <b>${ec(stake * perEff)}</b> if it hits${mxTxt}.`);
+  if (target > 0) {
+    const need = Math.ceil(target / perEff);
+    lines.push(`To win EC$${(+target).toLocaleString()}, play <b>EC$${need.toLocaleString()}</b>${mxTxt}, which wins ${ec(need * perEff)}.`);
+    if (need > MAX_PLAY) lines.push(`The most you can play on one line is EC$${MAX_PLAY}. To reach that prize, add Multi-X, or split it over more than one play.`);
+  }
+  out.innerHTML = lines.length ? lines.map(l => `<p>${l}</p>`).join('') : '<p>Type an amount in one of the boxes above.</p>';
+  note.textContent = (game === 'cash4' || game === 'pick3')
+    ? 'A Mix prize depends on your digits: fewer ways to come means a bigger prize. Pick the one that matches your number.' : '';
 }
 
 /* ============================================================== downloads */

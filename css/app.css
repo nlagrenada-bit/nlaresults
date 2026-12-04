@@ -516,3 +516,7 @@ footer.site a{color:var(--gold)}
 .tk-need{color:#9a5b00}
 .tk-msg{margin-top:12px;padding:11px 13px;border-radius:10px;background:#FFF4F4;border:1px solid #F3C9C9;color:#8A1C1C;font-size:14px}
 @media (max-width:620px){.tk-grid{grid-template-columns:1fr}.tkp .tkp-amt{flex:1 1 90px;width:auto}}
+.tk-calc-out{margin-top:6px}
+.tk-calc-out p{margin:6px 0;font-size:16px;color:var(--ink)}
+.tk-calc-out b{font-size:19px}
+#tkCalc .tk-grid{margin-bottom:12px}
