@@ -579,23 +579,27 @@ function timesIn(n, d) {
  * @returns {{verdict:'promo'|'normal', label:string, summary:string, tip:string,
  *            odds:object, detected:boolean}|null}
  */
+// The Multi-X ball comes from its own machine, independent of the numbers, so the only thing that
+// changes this advice is whether the 10X promotion is running. The verdict is the machine maths:
+// normal days average 2.00x (no edge over the base game), the promo averages ~8% more.
 export function multiXAdvice(history, game, opts = {}) {
   if (!MULTIX_GAMES.includes(game)) return null;
   const detected = multiXPromoActive(history);
   const promo = typeof opts.promo === 'boolean' ? opts.promo : detected;
-  const machine = promo ? 'promo' : 'normal';
-  const o = multiXOdds(machine), b = MULTIX_MACHINES[machine].balls;
-  const free = timesIn(b.FP, o.total), cash = timesIn(o.total - b.FP, o.total);
-  const mults = Object.keys(b).filter(k => k !== 'FP').map(k => parseInt(k, 10));
-  const multText = mults.slice(0, -1).join(', ') + (promo ? ' or even ' : ' or ') + mults[mults.length - 1];
-  const summary = promo
-    ? `The 10X promotion is on. Multi-X costs the same again as your ticket. If you win, ${cash} your prize is paid ${multText} times over, and the other ${free} you get your prize plus a free ticket for the next draw. On average it pays back a little more than it costs, so this is the best time to add it.`
-    : `Multi-X costs the same again as your ticket. If you win, ${cash} your prize is paid ${multText} times over, and the other ${free} you get your prize plus a free ticket for the next draw. On average it pays back what it costs, so add it if you want the chance of a bigger win.`;
-  const tip = `${summary} If you do not win, Multi-X gives nothing. A big multiplier is never "due": every Multi-X ball is a fresh draw.`;
+  const o = multiXOdds(promo ? 'promo' : 'normal');
+  const avg = o.avg.toFixed(2);
+  const better = Math.round((multiXOdds('promo').avg / multiXOdds('normal').avg - 1) * 100);
+  if (promo) return {
+    verdict: 'promo',
+    label: 'Multi-X worth a look: 10X promo on',
+    rec: `The 10X promotion is on, so a winning ticket is paid ${avg} times on average, about ${better}% more than normal, and more wins also get a free ticket. This is the better time to add Multi-X, if you can afford to double the ticket.`,
+    odds: o, detected,
+  };
   return {
-    verdict: machine,
-    label: promo ? '10X promo on: best time for Multi-X' : 'Multi-X: a fair deal',
-    summary, tip, odds: o, detected,
+    verdict: 'normal',
+    label: 'Multi-X not needed on normal days',
+    rec: `On normal days Multi-X pays a winner ${avg} times on average. It does not change your chance of winning and gives no edge over the rest of the game, it only doubles the cost for a bigger, rarer win. Add it only if a bigger prize is what you want.`,
+    odds: o, detected,
   };
 }
 

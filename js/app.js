@@ -234,9 +234,8 @@ function mxGuide(s, pred, compact) {
   if (!pred || !E.MULTIX_GAMES.includes(s.game)) return '';
   const a = E.multiXAdvice(gameHistory(s.game), s.game, { promo: promoSetting(s.game) });
   if (!a) return '';
-  const chip = `<span class="mxg mxg-${a.verdict}" title="${esc(a.tip)}"><i aria-hidden="true">X</i>${esc(a.label)}</span>`;
-  if (compact) return `<div class="mxg-row">${chip}</div>`;
-  return `<div class="mxg-row">${chip}<span class="mxg-why">${esc(a.summary)}</span></div>`;
+  // Short verdict only. The full explanation and the data matrix live once on the Predictions page.
+  return `<div class="mxg-row"><span class="mxg mxg-${a.verdict}" title="${esc(a.rec)}"><i aria-hidden="true">X</i>${esc(a.label)}</span></div>`;
 }
 
 // "Box 24-Way, EC$200" style label for a winning bet (amount per EC$1, as on the NLA prize chart)
