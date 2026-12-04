@@ -96,7 +96,7 @@ async function loadStored(from = today()) {
   if (!appDb) return;
   const days = E.upcomingDays(from, 6);
   try {
-    const { data } = await appDb.from('predictions').select('*')
+    const { data } = await appDb.from('nla_predictions').select('*')
       .gte('draw_date', days[0].date).lte('draw_date', days[days.length - 1].date);
     STORED = new Map((data || []).map(r => [`${r.draw_date}|${r.game}|${r.period}`, r]));
   } catch {}
@@ -354,7 +354,7 @@ async function renderTrackRecord() {
   if (appDb) {
     try {
       const since = new Date(Date.now() - 60 * 86400e3).toISOString().slice(0, 10);
-      const { data } = await appDb.from('predictions').select('game,hits,exact,draw_date')
+      const { data } = await appDb.from('nla_predictions').select('game,hits,exact,draw_date')
         .not('scored_at', 'is', null).gte('draw_date', since).limit(5000);
       live = data || [];
     } catch {}
@@ -623,7 +623,7 @@ async function runCheck() {
   if ((source === 'predictions' || source === 'both') && appDb) {
     out.innerHTML = '<p class="note">Checking predictions...</p>';
     try {
-      let q = appDb.from('predictions').select('draw_date,game,period,numbers').eq('game', game).gte('draw_date', cutoff);
+      let q = appDb.from('nla_predictions').select('draw_date,game,period,numbers').eq('game', game).gte('draw_date', cutoff);
       if (periodFilter) q = q.eq('period', periodFilter);
       const { data } = await q.order('draw_date', { ascending: false }).limit(500);
       if (data) {

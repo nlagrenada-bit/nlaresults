@@ -1,0 +1,49 @@
+SPICY NUMBERS 4.1.6  -  rename the lottery predictions table (avoid clash with PitchBoard)
+===========================================================================================
+
+WHY
+The lottery results page stores its tips in a table called "predictions". PitchBoard
+(your football app) is very likely to have its own table of the same name. If both apps
+sit in the same database, they collide, which is what caused:
+    column p.game does not exist
+This update renames the lottery table to "nla_predictions" so the two never clash.
+
+WHAT TO DO  (two steps, in order)
+
+1) DATABASE  -  run the migration once, on the SPICY NUMBERS player database only
+   (the one in js/config.js -> app.url). In the Supabase SQL editor (or psql), paste
+   and run:  supabase/app/02_rename_predictions.sql
+   It is safe to run twice. It does NOT touch any "predictions" table that belongs to
+   another app, so PitchBoard is left alone. It creates nla_predictions and points the
+   admin "Prediction accuracy" report at it. The scheduled trainer refills it within
+   30 minutes, and the live record rebuilds over the next few days.
+
+   (Only if you already had Spicy Numbers prediction history you want to keep, read the
+   two commented lines at the bottom of that file first.)
+
+2) SITE  -  deploy these files to Netlify (drag the repo in, or git push). Changed:
+      js/app.js                              reads nla_predictions
+      netlify/functions/train-predictions.mjs  writes nla_predictions
+      supabase/app/01_player_app.sql         fresh installs now create nla_predictions
+      sw.js                                   version bumped to sn-v4.1.6 so phones update
+
+WHAT THIS DOES NOT FIX
+This only removes the TABLE-NAME clash. If the admin sign-in still says "Failed to
+fetch", that is the separate issue we found: app.url / app.key in js/config.js must
+point at the correct player database (api.wsko.win and ITS anon key), and that server
+must allow your nlaresults.netlify.app / spicynumbers.win origin (CORS). Fix that too.
+
+STILL SHARING ONE DATABASE WITH PITCHBOARD?
+predictions was the table that broke, but it is not the only generic name in Spicy
+Numbers. These are also generic and could clash with PitchBoard if both apps live in
+one database:
+   tables     site_settings, sponsors, player_profiles, push_subscriptions,
+              analytics_events, notified_draws, app_admins
+   functions  is_admin, log_event, admin_overview, admin_daily, admin_views,
+              admin_sponsor_report, admin_players, delete_my_account, handle_new_player
+   trigger    on_auth_user_created  (on auth.users)
+   storage    the "sponsor-images" bucket
+If you intend to keep both apps in the same database long term, say the word and I will
+move every Spicy Numbers object into its own namespace in one pass, so nothing can ever
+collide. The cleaner alternative is to keep each app in its own database, which was the
+original design (Spicy Numbers on api.wsko.win, PitchBoard on api.pitchboard.dev).

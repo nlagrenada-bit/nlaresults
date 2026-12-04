@@ -40,7 +40,7 @@ export default async () => {
     const cutoff = Date.now() + 10 * 60e3;
     const days = upcomingDays(gdToday(), 6);
     const stored = await rest(A_URL, A_KEY,
-      `predictions?select=game,draw_date,period,numbers&draw_date=gte.${days[0].date}&draw_date=lte.${days[days.length - 1].date}`);
+      `nla_predictions?select=game,draw_date,period,numbers&draw_date=gte.${days[0].date}&draw_date=lte.${days[days.length - 1].date}`);
     const frozen = new Map((stored || []).map(r => [`${r.draw_date}|${r.game}|${r.period}`, r.numbers.split(',').map(Number)]));
     const out = [];
     for (const day of days) {
@@ -61,12 +61,12 @@ export default async () => {
         });
       }
     }
-    if (out.length) await rest(A_URL, A_KEY, 'predictions?on_conflict=game,draw_date,period',
+    if (out.length) await rest(A_URL, A_KEY, 'nla_predictions?on_conflict=game,draw_date,period',
       { method: 'POST', body: out, prefer: 'resolution=merge-duplicates,return=minimal' });
 
     // ---- score predictions whose draws now have results
     const pending = await rest(A_URL, A_KEY,
-      `predictions?select=*&scored_at=is.null&draw_date=lte.${gdToday()}&order=draw_date.asc&limit=1000`);
+      `nla_predictions?select=*&scored_at=is.null&draw_date=lte.${gdToday()}&order=draw_date.asc&limit=1000`);
     const byKey = new Map(rows.map(d => [drawKey(d), d]));
     const scored = [];
     for (const p of pending) {
@@ -75,7 +75,7 @@ export default async () => {
       const r = scorePrediction(p.game, p.numbers.split(',').map(Number), actual.nums);
       scored.push({ ...p, actual: actual.nums.join(','), hits: r.hits, exact: r.exact, scored_at: new Date().toISOString() });
     }
-    if (scored.length) await rest(A_URL, A_KEY, 'predictions?on_conflict=game,draw_date,period',
+    if (scored.length) await rest(A_URL, A_KEY, 'nla_predictions?on_conflict=game,draw_date,period',
       { method: 'POST', body: scored, prefer: 'resolution=merge-duplicates,return=minimal' });
 
     const msg = `trained on ${rows.length} draws through ${dataThrough}; stored ${out.length} predictions; scored ${scored.length}; ${Date.now() - started} ms`;

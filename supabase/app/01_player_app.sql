@@ -220,7 +220,7 @@ revoke all on function public.log_event(text,text,text,uuid,text,text,jsonb) fro
 grant execute on function public.log_event(text,text,text,uuid,text,text,jsonb) to anon, authenticated;
 
 -- --------------------------------------------------------------- predictions
-create table if not exists public.predictions (
+create table if not exists public.nla_predictions (
   game          text not null,
   draw_date     date not null,
   period        text not null default '',
@@ -236,9 +236,9 @@ create table if not exists public.predictions (
   scored_at     timestamptz,
   primary key (game, draw_date, period)
 );
-alter table public.predictions enable row level security;
-drop policy if exists "predictions public" on public.predictions;
-create policy "predictions public" on public.predictions
+alter table public.nla_predictions enable row level security;
+drop policy if exists "nla_predictions public" on public.nla_predictions;
+create policy "nla_predictions public" on public.nla_predictions
   for select to anon, authenticated using (true);
 -- Written only by the scheduled trainer with the service key.
 
@@ -340,7 +340,7 @@ begin
   if not public.is_admin() then raise exception 'not authorised'; end if;
   return query
   select p.game, count(*), round(avg(p.hits)::numeric, 3), count(*) filter (where p.exact), max(p.draw_date)
-  from predictions p
+  from nla_predictions p
   where p.scored_at is not null
     and p.draw_date >= (now() at time zone 'America/Grenada')::date - least(p_days, 730)
   group by p.game order by p.game;
