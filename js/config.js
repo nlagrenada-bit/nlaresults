@@ -18,7 +18,7 @@ window.SIL_CONFIG = {
   //    (anon) key here. Until you do, the site still works: sign-in, alerts and
   //    sponsors simply stay hidden.
   app: {
-    url: 'api.wsko.win',   // e.g. 'https://abcdefghijklmnop.supabase.co'
+    url: 'https://api.wsko.win',   // e.g. 'https://abcdefghijklmnop.supabase.co'
     key: 'sb_publishable_GaVqaLrPrk9ymftgSA3nlQ_EIcHvXpj',   // e.g. 'sb_publishable_...'
   },
 
