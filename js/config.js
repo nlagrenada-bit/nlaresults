@@ -18,8 +18,8 @@ window.SIL_CONFIG = {
   //    (anon) key here. Until you do, the site still works: sign-in, alerts and
   //    sponsors simply stay hidden.
   app: {
-    url: '',   // e.g. 'https://abcdefghijklmnop.supabase.co'
-    key: '',   // e.g. 'sb_publishable_...'
+    url: 'https://api.pitchboard.dev',   // e.g. 'https://abcdefghijklmnop.supabase.co'
+    key: 'sb_publishable_GaVqaLrPrk9ymftgSA3nlQ_EIcHvXpj',   // e.g. 'sb_publishable_...'
   },
 
   // 3) Browser push alerts: the PUBLIC half of your VAPID key pair.
