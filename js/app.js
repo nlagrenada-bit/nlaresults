@@ -12,7 +12,7 @@ window.__silTrack = (e) => track(e);
 const today = () => E.gdToday();
 
 /* ================================================================ router */
-const VIEWS = ['home', 'results', 'predict', 'stats', 'account', 'about'];
+const VIEWS = ['home', 'results', 'predict', 'ticket', 'stats', 'account', 'about'];
 let currentView = null;
 function route() {
   const [name, qs] = location.hash.replace(/^#\/?/, '').split('?');
@@ -31,6 +31,7 @@ const ENTER = {
   home: (p) => { mountSponsors('home'); if (p.get('check')) prefillCheck(p.get('check')); },
   results: () => { if (!resultsDate) setResultsDate(today()); mountSponsors('results'); },
   predict: () => { renderPredict(); mountSponsors('predictions'); track('prediction_view', { view: 'predict', once: true }); },
+  ticket: () => renderTicket(),
   stats: () => renderStats(),
   account: () => renderAccount(),
 };
@@ -306,7 +307,7 @@ function altText(G, alts) {
     const ord = ['1st', '2nd', '3rd', '4th'];
     const parts = [];
     for (let i = 0; i < G.pick; i++) if (alts[2 * i] != null) parts.push(`${ord[i]} ${alts[2 * i]} or ${alts[2 * i + 1]}`);
-    return `Backup digits: ${parts.join(', ')}`;
+    return `Other good digits: ${parts.join(', ')}`;
   }
   return `Next best: ${alts.join(', ')}`;
 }
@@ -657,6 +658,264 @@ function prefillCheck(v) {
   $('#ckGame').value = g; setHint(); $('#ckNums').value = n;
   const go = () => { runCheck(); $('#check').scrollIntoView({ behavior: 'smooth' }); };
   ROWS ? go() : onHistory(() => setTimeout(go, 0));
+}
+
+/* =========================================================== check a ticket */
+// A ticket is one game, one draw, and one or more plays (one line on the ticket is one play).
+// Multi-X is a ticket-level add-on that only matters on Play Way, Pick 3 and Cash 4.
+const TK = { game: 'cash4', drawKey: null, playRows: 0 };
+const ec = (v) => 'EC' + money(Math.round(v));
+
+// Bet types a player can choose, per game. Value is the key the payout uses.
+const BET_TYPES = {
+  pick3: [['inline', 'In-Line (exact order)'], ['mix', 'Mix (Box, any order)'], ['front', 'Front Pair'], ['split', 'Split Pair'], ['back', 'Back Pair'], ['backup', 'Back-Up']],
+  cash4: [['inline', 'In-Line (exact order)'], ['mix', 'Mix (Box, any order)'], ['first3', 'First 3'], ['last3', 'Last 3'], ['backup', 'Back-Up']],
+  lotto: [['straight', 'Straight (5 numbers)'], ['combo4', 'Combo 4'], ['combo6', 'Combo 6'], ['combo7', 'Combo 7']],
+  super6: [['straight', 'Straight (6 numbers)'], ['combo3', 'Combo 3'], ['combo4', 'Combo 4'], ['combo5', 'Combo 5'], ['combo7', 'Combo 7'], ['combo8', 'Combo 8']],
+};
+
+/** Read the digits/numbers a player typed into an array, in the order typed. */
+function tkNums(str, game) {
+  const G = GAMES[game];
+  let parts;
+  if (G.pick > 1 && G.kind === 'positional' && G.hi <= 9) parts = String(str).replace(/[^0-9]/g, '').split('');
+  else parts = String(str).split(/[\s,]+/).filter(Boolean);
+  return parts.map(Number).filter(n => Number.isFinite(n));
+}
+
+/** The box prize per EC$1 for a Pick 3 / Cash 4 number, based on its repeat pattern. */
+function boxPrize(game, nums) {
+  return (E.PRIZES[game] || {})['Box ' + E.mixWays(nums) + '-Way'] ?? null;
+}
+
+/** Work out one play against a drawn result. Returns wins, cash, free tickets and notes. */
+function payoutPlay(game, play, draw, mxBall) {
+  const G = GAMES[game], P = E.PRIZES[game] || {}, amt = play.amount, wins = [], notes = [];
+  let freeTickets = 0, needInfo = null;
+
+  if (G.kind === 'set') {
+    const drawn = new Set(draw.nums);
+    const matched = play.nums.filter(n => drawn.has(n));
+    const m = matched.length;
+    const label = `Matched ${m} of the ${draw.nums.length} numbers drawn (${matched.join(', ') || 'none'})`;
+    if (game === 'super6') {
+      if (m >= 6) { wins.push({ label: label + ': all six, Jackpot', cash: null }); notes.push('Six numbers wins the Super 6 jackpot. The amount is on the result and depends on the pool.'); }
+      else if (m === 5) wins.push({ label: label + ': EC$500', cash: 500 });
+      else if (m === 4) wins.push({ label: label + ': EC$25', cash: 25 });
+      else wins.push({ label, cash: 0 });
+    } else { // lotto
+      if (m >= 5) { wins.push({ label: label + ': all five, Jackpot', cash: null }); notes.push('Five numbers wins the Lotto jackpot. The amount is on the result and depends on the pool.'); }
+      else if (m === 4) { wins.push({ label: label + ': a four-number prize', cash: null }); notes.push('Four numbers pays a share of that draw’s sales, so the exact cash is set by the NLA.'); }
+      else if (m === 3) { wins.push({ label: label + ': a three-number prize', cash: null }); notes.push('Three numbers pays a share of that draw’s sales, so the exact cash is set by the NLA.'); }
+      else wins.push({ label, cash: 0 });
+    }
+    if (play.bet && play.bet !== 'straight') notes.push('This is a Combo play. A Combo can win on more than one group of numbers, so your agent or the terminal gives the exact total. The amount here is the top prize your matches reach.');
+    const cash = wins.reduce((s, w) => s + (w.cash || 0), 0);
+    return { wins, cash, freeTickets, notes, needInfo, hasUnknown: wins.some(w => w.cash == null) };
+  }
+
+  // positional games
+  const r = E.scorePrediction(game, play.nums, draw.nums);
+  if (game === 'play_way') {
+    if (play.nums[0] === draw.nums[0]) wins.push({ label: 'Play Way number drawn', cash: amt * 24 });
+  } else if (game === 'cash_pop') {
+    if (play.nums[0] === draw.nums[0]) {
+      if (play.cashpopMult > 0) wins.push({ label: `Cash Pop, ${play.cashpopMult}x printed on ticket`, cash: amt * play.cashpopMult });
+      else { wins.push({ label: 'Cash Pop number drawn', cash: null }); needInfo = 'Enter the multiplier printed on your Cash Pop ticket (between 5 and 250) to see the cash.'; }
+    }
+  } else { // pick3 / cash4
+    const ways = E.mixWays(play.nums), bp = boxPrize(game, play.nums);
+    const add = (ok, label, cash) => { if (ok) wins.push({ label, cash }); };
+    if (play.bet === 'inline') add(r.exact, 'In-Line, exact order', amt * P['In-Line']);
+    else if (play.bet === 'mix') add(r.box, `Mix (Box), ${ways}-Way`, amt * bp);
+    else if (play.bet === 'front') add(r.frontPair, 'Front Pair', amt * P['Front Pair']);
+    else if (play.bet === 'split') add(r.splitPair, 'Split Pair', amt * P['Split Pair']);
+    else if (play.bet === 'back') add(r.backPair, 'Back Pair', amt * P['Back Pair']);
+    else if (play.bet === 'first3') add(r.first3, 'First 3', amt * P['First 3']);
+    else if (play.bet === 'last3') add(r.last3, 'Last 3', amt * P['Last 3']);
+    else if (play.bet === 'backup') { // half In-Line, half Mix
+      add(r.exact, 'Back-Up, In-Line half', (amt / 2) * P['In-Line']);
+      add(r.box, `Back-Up, Mix half (${ways}-Way)`, (amt / 2) * bp);
+    }
+  }
+
+  let cash = wins.reduce((s, w) => s + (w.cash || 0), 0);
+  // Multi-X multiplies the winnings of an eligible, winning play.
+  if (play.multiX && ['play_way', 'pick3', 'cash4'].includes(game) && cash > 0) {
+    if (!mxBall) needInfo = 'This ticket had Multi-X. Tell us which Multi-X ball was drawn to multiply the win.';
+    else if (mxBall === 'FP') { freeTickets = 1; notes.push('Multi-X Free Play: your prize is paid as normal, plus one free ticket for the next draw.'); }
+    else { const mult = parseInt(mxBall, 10); if (mult > 1) { notes.push(`Multi-X ${mxBall}: your prize is multiplied by ${mult}.`); cash *= mult; } }
+  }
+  return { wins, cash, freeTickets, notes, needInfo, hasUnknown: wins.some(w => w.cash == null) };
+}
+
+/** Recent draws for a game, newest first, for the draw picker. */
+function drawsForGame(game) {
+  if (!ROWS) return [];
+  return ROWS.filter(d => d.game === game).slice(-120).reverse();
+}
+const tkKey = (d) => `${d.date}|${d.game}|${d.period}|${d.drawNo || ''}`;
+const findDraw = (key) => (ROWS || []).find(d => tkKey(d) === key);
+
+function tkPlayRow(game) {
+  const G = GAMES[game], id = TK.playRows++;
+  let input;
+  if (G.kind === 'set') {
+    input = `<select class="tkp-bet" aria-label="Play type">${BET_TYPES[game].map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>
+      <input class="tkp-nums" inputmode="numeric" autocomplete="off" placeholder="your numbers, e.g. 3 17 20 32 34" aria-label="Your numbers">`;
+  } else if (game === 'play_way') {
+    input = `<input class="tkp-nums" inputmode="numeric" autocomplete="off" placeholder="number 1 to 36" aria-label="Your number">`;
+  } else if (game === 'cash_pop') {
+    input = `<input class="tkp-nums" inputmode="numeric" autocomplete="off" placeholder="number 1 to 15" aria-label="Your number">
+      <input class="tkp-mult" inputmode="numeric" autocomplete="off" placeholder="printed x (5 to 250)" aria-label="Printed multiplier">`;
+  } else {
+    input = `<select class="tkp-bet" aria-label="Bet type">${BET_TYPES[game].map(([v, t]) => `<option value="${v}"${v === 'inline' ? '' : ''}>${esc(t)}</option>`).join('')}</select>
+      <input class="tkp-nums" inputmode="numeric" autocomplete="off" placeholder="${G.pick} digits, e.g. ${game === 'cash4' ? '2076' : '606'}" aria-label="Your digits">`;
+  }
+  return `<div class="tkp" data-id="${id}">${input}
+    <input class="tkp-amt" inputmode="decimal" autocomplete="off" placeholder="EC$ played" aria-label="Amount played">
+    <button type="button" class="tkp-del" aria-label="Remove this play" title="Remove this play">&times;</button></div>`;
+}
+
+function readPlay(el, game) {
+  const G = GAMES[game];
+  const numsStr = el.querySelector('.tkp-nums')?.value || '';
+  const amount = parseFloat(el.querySelector('.tkp-amt')?.value) || 0;
+  const play = { nums: tkNums(numsStr, game), amount, multiX: TK.mx, numsStr: numsStr.trim() };
+  const betEl = el.querySelector('.tkp-bet');
+  if (betEl) play.bet = betEl.value;
+  const multEl = el.querySelector('.tkp-mult');
+  if (multEl) play.cashpopMult = parseInt(multEl.value, 10) || 0;
+  return play;
+}
+
+function validPlay(play, game) {
+  const G = GAMES[game];
+  if (!play.amount || play.amount <= 0) return 'Enter the EC$ amount you played.';
+  if (!play.nums.length) return 'Enter your numbers.';
+  if (G.kind === 'positional') {
+    if (game === 'play_way' || game === 'cash_pop') {
+      if (play.nums.length !== 1) return 'Enter one number.';
+      if (play.nums[0] < G.lo || play.nums[0] > G.hi) return `Number must be between ${G.lo} and ${G.hi}.`;
+    } else if (play.nums.length !== G.pick) return `Enter exactly ${G.pick} digits.`;
+    else if (play.nums.some(n => n < 0 || n > 9)) return 'Digits must be 0 to 9.';
+  } else {
+    if (play.nums.length < 3 || play.nums.length > 8) return 'Enter the numbers you selected.';
+    if (play.nums.some(n => n < G.lo || n > G.hi)) return `Numbers must be between ${G.lo} and ${G.hi}.`;
+    if (new Set(play.nums).size !== play.nums.length) return 'Each number must be different.';
+  }
+  return null;
+}
+
+function renderTicket() {
+  const gSel = $('#tkGame');
+  if (!gSel.dataset.ready) {
+    gSel.innerHTML = GAME_ORDER.map(g => `<option value="${g}">${esc(GAMES[g].name)}</option>`).join('');
+    gSel.value = TK.game;
+    gSel.dataset.ready = '1';
+    gSel.onchange = () => { TK.game = gSel.value; TK.drawKey = null; TK.mx = false; TK.mxBall = ''; $('#tkMx').checked = false; $('#tkDrawNo').value = ''; resetPlays(); fillDraws(); showDraw(); };
+    $('#tkAdd').onclick = () => $('#tkPlays').insertAdjacentHTML('beforeend', tkPlayRow(TK.game));
+    $('#tkPlays').onclick = (e) => { if (e.target.closest('.tkp-del')) e.target.closest('.tkp').remove(); };
+    $('#tkDraw').onchange = () => { TK.drawKey = $('#tkDraw').value; $('#tkDrawNo').value = ''; showDraw(); };
+    $('#tkDrawNo').oninput = () => { findByDrawNo($('#tkDrawNo').value); };
+    $('#tkMx').onchange = () => { TK.mx = $('#tkMx').checked; syncMxBall(); };
+    $('#tkMxBall').onchange = () => { TK.mxBall = $('#tkMxBall').value; };
+    $('#tkForm').onsubmit = (e) => { e.preventDefault(); runTicket(); };
+    $('#tkReset').onclick = () => setTimeout(() => { TK.drawKey = null; $('#tkDrawNo').value = ''; resetPlays(); fillDraws(); showDraw(); $('#tkOut').innerHTML = ''; }, 0);
+  }
+  const start = () => { fillDraws(); if ($('#tkPlays').children.length === 0) resetPlays(); showDraw(); };
+  ROWS ? start() : onHistory(() => setTimeout(start, 0));
+}
+
+function resetPlays() { $('#tkPlays').innerHTML = tkPlayRow(TK.game); }
+
+function fillDraws() {
+  const sel = $('#tkDraw');
+  const list = drawsForGame(TK.game);
+  if (!list.length) { sel.innerHTML = '<option>Loading draws...</option>'; return; }
+  sel.innerHTML = list.map(d => {
+    const when = `${shortDay(d.date).day} ${shortDay(d.date).date}` + (GAMES[d.game].kind === 'set' ? '' : ', ' + periodLabel(d.game, d.period));
+    return `<option value="${esc(tkKey(d))}">${d.drawNo ? 'Draw ' + d.drawNo + ', ' : ''}${esc(when)}: ${esc(d.nums.join(' '))}</option>`;
+  }).join('');
+  if (!TK.drawKey || !findDraw(TK.drawKey)) TK.drawKey = sel.value;
+  sel.value = TK.drawKey;
+}
+
+function findByDrawNo(v) {
+  const no = parseInt(String(v).replace(/[^0-9]/g, ''), 10);
+  if (!no) return;
+  const d = drawsForGame(TK.game).find(x => x.drawNo === no);
+  if (d) { TK.drawKey = tkKey(d); $('#tkDraw').value = TK.drawKey; showDraw(); }
+}
+
+function showDraw() {
+  const box = $('#tkResult'), d = findDraw(TK.drawKey);
+  if (!d) { box.hidden = true; $('#tkMxWrap').hidden = true; return; }
+  const nums = d.game === 'pick3' || d.game === 'cash4' ? d.nums : d.nums.map(Number);
+  box.hidden = false;
+  box.innerHTML = `<div class="tk-result-in"><span class="lab">Result</span>
+    <span class="balls">${balls(d.game, nums, 'sm')}${extraBalls(d)}</span>
+    <span class="tk-when">${d.drawNo ? 'Draw ' + d.drawNo + ', ' : ''}${esc(longDate(d.date))}${GAMES[d.game].kind === 'set' ? '' : ', ' + esc(periodLabel(d.game, d.period))}</span></div>`;
+  // Multi-X option only for the games that have it
+  const mxGame = ['play_way', 'pick3', 'cash4'].includes(d.game);
+  $('#tkMxWrap').hidden = !mxGame;
+  if (mxGame) { TK.mx = $('#tkMx').checked; syncMxBall(); }
+}
+
+function syncMxBall() {
+  const d = findDraw(TK.drawKey);
+  const known = d && d.mx ? d.mx : null;
+  const wrap = $('#tkMxBallWrap');
+  if (!TK.mx) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+  if (known) { $('#tkMxBall').value = ['FP', '3X', '5X', '7X', '10X'].includes(known) ? known : ''; $('#tkMxBall').disabled = true; TK.mxBall = known; }
+  else { if ($('#tkMxBall').disabled) { $('#tkMxBall').value = ''; } $('#tkMxBall').disabled = false; TK.mxBall = $('#tkMxBall').value; }
+}
+
+function runTicket() {
+  const out = $('#tkOut'), game = TK.game, G = GAMES[game], d = findDraw(TK.drawKey);
+  if (!d) { out.innerHTML = `<p class="tk-msg">Pick the draw your ticket was for first.</p>`; return; }
+  const rows = [...$('#tkPlays').children];
+  const results = [], problems = [];
+  const mxBall = (TK.mx && ['play_way', 'pick3', 'cash4'].includes(game)) ? (d.mx || TK.mxBall || '') : '';
+  rows.forEach((el, i) => {
+    const play = readPlay(el, game);
+    if (!play.numsStr && !play.amount) return; // skip a blank row
+    const err = validPlay(play, game);
+    if (err) { problems.push(`Play ${i + 1}: ${err}`); return; }
+    results.push({ play, ...payoutPlay(game, play, d, mxBall) });
+  });
+  if (!results.length && !problems.length) { out.innerHTML = `<p class="tk-msg">Add at least one play.</p>`; return; }
+
+  let total = 0, freeTotal = 0, anyUnknown = false, anyNeed = false;
+  const cards = results.map((res, i) => {
+    const won = res.cash > 0 || res.hasUnknown || res.freeTickets;
+    total += res.cash; freeTotal += res.freeTickets;
+    if (res.hasUnknown) anyUnknown = true;
+    if (res.needInfo) anyNeed = true;
+    const p = res.play;
+    const played = `${esc(p.numsStr)}${p.bet && BET_TYPES[game] ? ', ' + (BET_TYPES[game].find(b => b[0] === p.bet)?.[1] || p.bet) : ''}${p.amount ? ', ' + ec(p.amount) : ''}`;
+    const winLines = res.wins.filter(w => w.cash !== 0).map(w => `<li>${esc(w.label)}${w.cash != null ? ` <b>${esc(ec(w.cash))}</b>` : ''}</li>`).join('')
+      || '<li class="tk-nowin">No win on this play</li>';
+    const noteHtml = res.needInfo ? `<p class="tk-need">${esc(res.needInfo)}</p>` : '';
+    return `<div class="tk-card ${won ? 'win' : ''}">
+      <div class="tk-card-top"><b>Play ${i + 1}</b><span>${played}</span></div>
+      <ul class="tk-wins">${winLines}</ul>
+      ${res.freeTickets ? `<p class="tk-free">+ ${res.freeTickets} free ticket</p>` : ''}
+      ${noteHtml}
+      ${res.notes.length ? `<p class="tk-note2">${res.notes.map(esc).join(' ')}</p>` : ''}</div>`;
+  }).join('');
+
+  const head = `<div class="tk-total ${total > 0 || freeTotal || anyUnknown ? 'win' : ''}">
+    <span>${total > 0 ? `You won <b>${esc(ec(total))}</b> in cash` : (anyUnknown ? 'You have a winning play' : 'No cash win on this ticket')}</span>
+    ${freeTotal ? `<span class="tk-total-free">plus ${freeTotal} free ticket${freeTotal > 1 ? 's' : ''}</span>` : ''}</div>`;
+  const notes = [];
+  if (anyUnknown) notes.push('Some prizes (jackpots, and Lotto three or four number wins) are set by the NLA, so no cash figure is shown for them.');
+  if (anyNeed) notes.push('Fill in the missing detail above to finish the total.');
+  out.innerHTML = head + cards +
+    (notes.length ? `<p class="tk-note2" style="margin-top:10px">${notes.map(esc).join(' ')}</p>` : '') +
+    (problems.length ? `<div class="tk-msg">${problems.map(esc).join('<br>')}</div>` : '');
+  track('ticket_check', { game, plays: results.length, won: total > 0 });
 }
 
 /* ============================================================== downloads */

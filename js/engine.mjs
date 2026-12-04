@@ -673,11 +673,13 @@ export function digitMatch(predicted, actual) {
 
 /**
  * NLA fixed-odds prizes per EC$1 wager (multiply by the wager; Multi-X multiplies again).
- * Only the amounts the NLA prize chart states are listed; other box sizes show without an amount.
+ * A Box (Mix) prize depends on how many ways the digits can fall: fewer ways means a bigger prize.
+ * Cash 4: 4 different = 24-Way, one pair = 12-Way, two pairs = 6-Way, three the same = 4-Way.
+ * Pick 3: 3 different = 6-Way, a pair = 3-Way.
  */
 export const PRIZES = {
-  pick3: { 'In-Line': 550, 'Box 6-Way': 90, 'Front Pair': 55, 'Back Pair': 55, 'Split Pair': 55 },
-  cash4: { 'In-Line': 5000, 'First 3': 500, 'Last 3': 500, 'Box 24-Way': 200 },
+  pick3: { 'In-Line': 550, 'Box 6-Way': 90, 'Box 3-Way': 180, 'Front Pair': 55, 'Back Pair': 55, 'Split Pair': 55 },
+  cash4: { 'In-Line': 5000, 'First 3': 500, 'Last 3': 500, 'Box 24-Way': 200, 'Box 12-Way': 400, 'Box 6-Way': 800, 'Box 4-Way': 1200 },
 };
 
 /** The prize bets a pick would have won, best first: [{ bet, prize (EC$ per EC$1 or null) }]. */
