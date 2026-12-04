@@ -233,8 +233,9 @@ function promoSetting(game) {
 function mxGuide(s, pred, compact) {
   if (!pred || !E.MULTIX_GAMES.includes(s.game)) return '';
   const a = E.multiXAdvice(gameHistory(s.game), s.game, { promo: promoSetting(s.game) });
-  if (!a) return '';
-  // Short verdict only. The full explanation and the data matrix live once on the Predictions page.
+  // Only flag Multi-X when it is actually worth acting on: while the 10X promotion is running.
+  // On normal days there is nothing to say per draw, so show nothing. The full guide is on this page.
+  if (!a || a.verdict !== 'promo') return '';
   return `<div class="mxg-row"><span class="mxg mxg-${a.verdict}" title="${esc(a.rec)}"><i aria-hidden="true">X</i>${esc(a.label)}</span></div>`;
 }
 
